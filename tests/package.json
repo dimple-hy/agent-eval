@@ -1,0 +1,19 @@
+{
+  "name": "@octoagent-eval/tests",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@octoagent-eval/adapters": "*",
+    "@octoagent-eval/evaluator": "*",
+    "@octoagent-eval/execution-worker": "*",
+    "@octoagent-eval/protocol": "*",
+    "@octoagent-eval/scoring": "*",
+    "@octoagent-eval/server": "*",
+    "@octoagent-eval/task-schema": "*",
+    "supertest": "^7.0.0"
+  },
+  "devDependencies": {
+    "@types/supertest": "^6.0.2"
+  }
+}

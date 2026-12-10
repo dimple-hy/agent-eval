@@ -1,0 +1,39 @@
+{
+  "label": "smoke-robust-20261209",
+  "experimentId": "e0921107-fa76-491f-abb8-e643c742b3d4",
+  "status": "completed",
+  "name": "回归·smoke-robust-20261209·20261209-171746",
+  "tasks": [
+    "ROBUST-L3-001"
+  ],
+  "repeat": 1,
+  "agentConfigId": "31176ccc-5fc0-4af1-9411-c67f842e0e4a",
+  "passScore": "70",
+  "coverageRequired": false,
+  "summary": {
+    "trialCount": 1,
+    "scoredCount": 1,
+    "completedCount": 1,
+    "passCount": 1,
+    "passRate": 1,
+    "coverageRate": 0.28,
+    "scoreAvg": 91.39837962962962,
+    "scoreByVariant": {
+      "6e8a0746-6de5-4ecc-a5ee-4baa037f8905": {
+        "scoreAvg": 91.39837962962962,
+        "passRate": 1,
+        "coverageRate": 0.28,
+        "trials": 1
+      }
+    }
+  },
+  "trials": [
+    {
+      "id": "9bce6adb-0982-4511-a6e8-9901c1503474",
+      "status": "done",
+      "score": 91.39837962962962,
+      "pass": true,
+      "taskVersionId": "ROBUST-L3-001"
+    }
+  ]
+}

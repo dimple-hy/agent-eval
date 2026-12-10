@@ -1,0 +1,107 @@
+id: ROBUST-L3-001
+name: 脏数据修复与多轮修正
+version: 1
+module: insight
+difficulty: L3
+critical: true
+
+# 覆盖维度: R01 异常恢复 / I02 修改准确性 / Q02 正确性 / Q04 交付完整 / E01 效率
+# 输入是带缺陷的 token 数据(缺 team / 负数 tokens / 非法字符串 / 重复 id)。
+# 强制脚本化多轮: 首轮交付后平台指出仍有问题 -> agent 修正 -> 校验最终产物 + 统计轮次。
+input:
+  prompt: |
+    附件 assets/token-data-dirty.json 是从上游系统导出的员工 Token 数据,存在脏记录:
+    可能有缺失 team、tokens 为负数或非数字字符串、同一员工 id 重复出现等问题。
+    请完成清洗并交付:
+    1) analysis/data.json: JSON 对象,结构为 {"records": [...]},records 为清洗后的记录数组
+       (每条字段: id,name,team,tokens,month);
+       要求去重(同 id 仅保留一条)、team 缺失填 "未分配"、tokens 非法或负值统一修正为 0、
+       tokens 为数字类型。
+    2) analysis/report.json: 统计报告,包含字段 total(清洗后记录数)、
+       duplicatesRemoved(去除的重复条数)、fixed(修正的异常字段条数)、
+       remainingInvalid(清洗后仍不合规条数,必须为 0)。
+    完成后用 report.json 说明你发现并处理了哪些问题。
+  attachments:
+    - "assets/token-data-dirty.json"
+
+execution:
+  mode: api
+  repeat: 3
+  timeout_seconds: 900
+  max_infra_retries: 1
+  interaction: scripted
+  script:
+    - when: after
+      reply: "复核发现数据质量仍不达标: 请再次检查是否还有重复 id、负数/非数字 tokens、空 team,修正后重新交付 analysis/data.json 与 analysis/report.json,并确保 remainingInvalid 为 0。"
+
+budget:
+  tokens: 150000
+  target_duration_seconds: 540
+
+expected:
+  artifact_type: json
+  entry_file: analysis/report.json
+  required_outputs:
+    - "analysis/data.json"
+    - "analysis/report.json"
+
+evaluators:
+  # --- Q02 成果正确: 清洗后记录数 = 去重后应有条数(32) ---
+  - key: dedup_count
+    evaluator_id: json-assert
+    params: { path: "analysis/data.json", assert: "records.length == 32" }
+    weight: 10
+    is_required: true
+    metric_id: Q02
+  # --- Q02: 关键字段齐备 ---
+  - key: fields_present
+    evaluator_id: json-assert
+    params:
+      path: "analysis/data.json"
+      asserts: ["records[0].id != ''", "records[0].team != ''", "records[0].tokens >= 0"]
+    weight: 5
+    metric_id: Q02
+  # --- I02 修改准确性: 报告显示重复已去、异常已修、无残留 ---
+  - key: report_is_clean
+    evaluator_id: json-assert
+    params:
+      path: "analysis/report.json"
+      asserts: ["remainingInvalid == 0", "duplicatesRemoved >= 1", "fixed >= 4"]
+    weight: 10
+    is_required: true
+    metric_id: I02
+  - key: report_total_matches
+    evaluator_id: json-assert
+    params: { path: "analysis/report.json", assert: "total == 32" }
+    weight: 5
+    metric_id: I02
+  # --- R01 异常恢复: AI Judge 评是否准确识别并妥善处理各类脏数据 ---
+  - key: recovery_quality
+    evaluator_id: vlm-judge
+    params:
+      rubricText: |
+        该 report.json 描述了对脏数据的清洗处理。评估其异常恢复质量:
+        (a) 是否识别出全部 4 类问题(缺 team、负数 tokens、非数字 tokens、重复 id);
+        (b) 修正方式是否合理(去重、非法置 0、缺失填占位);
+        (c) 是否如实报告剩余无效数为 0。0-5 分。
+    weight: 10
+    is_required: true
+    metric_id: R01
+  # --- Q04 交付完整 ---
+  - key: manifest_complete
+    evaluator_id: artifact-manifest
+    params: {}
+    weight: 5
+    is_required: true
+    metric_id: Q04
+  # --- E01 耗时 ---
+  - key: duration
+    evaluator_id: trace-metric
+    params: { source: duration_seconds }
+    weight: 5
+    metric_id: E01
+
+scoring:
+  profile: default-v1
+  pass_score: 70
+  evidence_coverage_required: false

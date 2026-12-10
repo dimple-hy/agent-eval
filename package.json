@@ -1,0 +1,29 @@
+{
+  "name": "octoagent-eval",
+  "private": true,
+  "type": "module",
+  "version": "0.2.0",
+  "description": "OctoAgent 能力测评平台 (V0.2: 真实测评闭环)",
+  "workspaces": [
+    "packages/*",
+    "apps/*",
+    "workers/*",
+    "tests"
+  ],
+  "scripts": {
+    "dev:server": "bun run --cwd apps/server dev",
+    "dev:web": "bun run --cwd apps/web dev",
+    "build:web": "bun run --cwd apps/web build",
+    "start": "bun run --cwd apps/server start",
+    "seed": "bun run --cwd apps/server seed",
+    "selfcheck": "bun run --cwd apps/server selfcheck",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.1.14",
+    "@types/node": "^22.10.5",
+    "typescript": "^5.7.3"
+  },
+  "packageManager": "bun@1.3.13"
+}

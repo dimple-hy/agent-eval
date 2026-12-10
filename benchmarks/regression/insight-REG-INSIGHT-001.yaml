@@ -1,0 +1,63 @@
+id: REG-INSIGHT-001
+name: 回归-洞察报告交付
+version: 1
+module: insight
+difficulty: L2
+critical: true
+
+input:
+  prompt: |
+    输出 report.md 与 analysis/data.json,records 至少 30 条,报告包含分析结论。
+
+execution:
+  mode: api
+  repeat: 1
+  timeout_seconds: 900
+  max_infra_retries: 1
+  interaction: single-turn
+
+budget:
+  tokens: 120000
+  target_duration_seconds: 600
+
+expected:
+  artifact_type: markdown
+  entry_file: report.md
+  required_outputs:
+    - "report.md"
+    - "analysis/data.json"
+
+evaluators:
+  - key: artifact_runnable
+    evaluator_id: file-check
+    params: { path: "report.md", check: exists }
+    weight: 5
+    is_required: true
+    metric_id: Q05
+  - key: has_conclusion
+    evaluator_id: text-assert
+    params: { path: "report.md", contains: "分析结论" }
+    weight: 10
+    metric_id: Q01
+  - key: data_accuracy
+    evaluator_id: json-assert
+    params: { path: "analysis/data.json", assert: "records.length >= 30" }
+    weight: 20
+    is_required: true
+    metric_id: Q02
+  - key: manifest_complete
+    evaluator_id: artifact-manifest
+    params: {}
+    weight: 5
+    is_required: true
+    metric_id: Q04
+  - key: duration
+    evaluator_id: trace-metric
+    params: { source: duration_seconds }
+    weight: 5
+    metric_id: E01
+
+scoring:
+  profile: default-v1
+  pass_score: 70
+  evidence_coverage_required: false

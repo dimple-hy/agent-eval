@@ -1,0 +1,61 @@
+id: REG-DESIGN-001
+name: 回归-数据看板交付
+version: 1
+module: design
+difficulty: L2
+critical: true
+
+input:
+  prompt: |
+    生成一个包含数据表格的看板页面 dist/index.html,以及数据文件 dist/data.json。
+    数据 records 至少 30 条。
+  attachments:
+    - assets/token-data.json
+
+execution:
+  mode: api
+  repeat: 1
+  timeout_seconds: 900
+  max_infra_retries: 1
+  interaction: single-turn
+
+budget:
+  tokens: 120000
+  target_duration_seconds: 600
+
+expected:
+  artifact_type: html
+  entry_file: dist/index.html
+  required_outputs:
+    - "dist/*.html"
+    - "dist/data.json"
+
+evaluators:
+  - key: artifact_runnable
+    evaluator_id: file-check
+    params: { path: "dist/index.html", check: exists }
+    weight: 5
+    is_required: true
+    metric_id: Q05
+  - key: data_accuracy
+    evaluator_id: json-assert
+    params: { path: "dist/data.json", assert: "records.length >= 30" }
+    weight: 20
+    is_required: true
+    metric_id: Q02
+  - key: manifest_complete
+    evaluator_id: artifact-manifest
+    params: {}
+    weight: 5
+    is_required: true
+    metric_id: Q04
+  - key: duration
+    evaluator_id: trace-metric
+    params: { source: duration_seconds }
+    weight: 5
+    metric_id: E01
+
+scoring:
+  profile: default-v1
+  pass_score: 70
+  evidence_coverage_required: false

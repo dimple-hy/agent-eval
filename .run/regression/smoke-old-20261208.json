@@ -1,0 +1,38 @@
+{
+  "label": "smoke-old-20261208",
+  "experimentId": "1a7521da-4df8-463e-b47b-0138a521de91",
+  "status": "completed",
+  "name": "回归·smoke-old-20261208·20261208-195024",
+  "tasks": [
+    "MAKE-L2-001"
+  ],
+  "repeat": 1,
+  "agentConfigId": "31176ccc-5fc0-4af1-9411-c67f842e0e4a",
+  "passScore": "70",
+  "summary": {
+    "trialCount": 1,
+    "scoredCount": 1,
+    "completedCount": 1,
+    "passCount": 0,
+    "passRate": 0,
+    "coverageRate": 0.35,
+    "scoreAvg": 98.4635238095238,
+    "scoreByVariant": {
+      "6c3303aa-ed34-47d2-aad9-2d4128f31cbe": {
+        "scoreAvg": 98.4635238095238,
+        "passRate": 0,
+        "coverageRate": 0.35,
+        "trials": 1
+      }
+    }
+  },
+  "trials": [
+    {
+      "id": "412f09fd-a31f-4e91-bf57-354f06807d7b",
+      "status": "done",
+      "score": 98.4635238095238,
+      "pass": false,
+      "taskVersionId": "MAKE-L2-001"
+    }
+  ]
+}

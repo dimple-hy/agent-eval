@@ -1,0 +1,13 @@
+{
+  "name": "@octoagent-eval/evaluation-worker",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "dependencies": {
+    "@octoagent-eval/evaluator": "*",
+    "@octoagent-eval/protocol": "*",
+    "@octoagent-eval/scoring": "*"
+  }
+}

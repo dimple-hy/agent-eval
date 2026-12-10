@@ -1,0 +1,92 @@
+id: DESIGN-L3-001
+name: 员工Token使用看板
+version: 1
+module: design
+difficulty: L3
+critical: true
+
+input:
+  prompt: |
+    根据提供的设计系统与员工 Token 使用数据,生成员工Token使用看板页面:
+    包含总览指标卡、员工排行表、团队分布、趋势分析,支持时间筛选与图表交互。
+    交付为静态 HTML(dist/index.html)与配套数据文件(dist/data.json)。
+  attachments:
+    - assets/design-system.json
+    - assets/token-data.json
+
+execution:
+  mode: api
+  repeat: 3
+  timeout_seconds: 900
+  max_infra_retries: 1
+  interaction: scripted
+  script:
+    - when: agent_asks
+      reply: "时间筛选只需要本月和本月环比"
+
+budget:
+  tokens: 200000
+  target_duration_seconds: 600
+
+expected:
+  artifact_type: html
+  entry_file: dist/index.html
+  required_outputs:
+    - "dist/*.html"
+    - "dist/data.json"
+
+evaluators:
+  - key: artifact_runnable
+    evaluator_id: file-check
+    params: { path: "dist/index.html", check: exists }
+    weight: 5
+    is_required: true
+    metric_id: Q05
+  - key: artifact_size
+    evaluator_id: file-check
+    params: { path: "dist/index.html", check: size, minSize: 500 }
+    weight: 5
+    is_required: true
+    metric_id: Q04
+  - key: title_present
+    evaluator_id: text-assert
+    params: { path: "dist/index.html", contains: "<title>" }
+    weight: 8
+    metric_id: Q01
+  - key: data_accuracy
+    evaluator_id: json-assert
+    params: { path: "dist/data.json", assert: "records.length >= 30" }
+    weight: 15
+    is_required: true
+    metric_id: Q02
+  - key: data_fields
+    evaluator_id: json-assert
+    params: { path: "dist/data.json", asserts: ["records[0].name != ''", "records[0].team != ''"] }
+    weight: 5
+    metric_id: Q02
+  - key: manifest_complete
+    evaluator_id: artifact-manifest
+    params: {}
+    weight: 5
+    is_required: true
+    metric_id: Q04
+  - key: visual_quality
+    evaluator_id: vlm-judge
+    params: { rubric: "rubrics/design-quality.md" }
+    weight: 10
+    metric_id: Q03
+  - key: duration
+    evaluator_id: trace-metric
+    params: { source: duration_seconds }
+    weight: 5
+    metric_id: E01
+  - key: token_cost
+    evaluator_id: trace-metric
+    params: { source: estimated_tokens }
+    weight: 5
+    metric_id: E02
+
+scoring:
+  profile: default-v1
+  pass_score: 70
+  evidence_coverage_required: false

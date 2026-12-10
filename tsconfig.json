@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.base.json",
+  "include": [
+    "packages/protocol/src",
+    "packages/task-schema/src",
+    "packages/evaluator/src",
+    "packages/scoring/src",
+    "packages/adapters/src",
+    "workers/execution-worker/src",
+    "workers/evaluation-worker/src",
+    "apps/server/src",
+    "tests"
+  ],
+  "exclude": ["apps/web", "node_modules", "dist", "data"]
+}

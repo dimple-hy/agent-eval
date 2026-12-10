@@ -1,0 +1,39 @@
+{
+  "label": "design-fix-verify",
+  "experimentId": "cd6a2ea9-3e52-4068-832d-81175aabc7ee",
+  "status": "completed",
+  "name": "回归·design-fix-verify·20261209-212519",
+  "tasks": [
+    "DESIGN-L3-001"
+  ],
+  "repeat": 1,
+  "agentConfigId": "31176ccc-5fc0-4af1-9411-c67f842e0e4a",
+  "passScore": "70",
+  "coverageRequired": false,
+  "summary": {
+    "trialCount": 1,
+    "scoredCount": 1,
+    "completedCount": 1,
+    "passCount": 1,
+    "passRate": 1,
+    "coverageRate": 0.5,
+    "scoreAvg": 90.9895,
+    "scoreByVariant": {
+      "65bda5ac-e6d9-4cd0-9a48-b2543897fbd1": {
+        "scoreAvg": 90.9895,
+        "passRate": 1,
+        "coverageRate": 0.5,
+        "trials": 1
+      }
+    }
+  },
+  "trials": [
+    {
+      "id": "720c8d4a-6c44-4d6f-bdc1-2e49fe16bda0",
+      "status": "done",
+      "score": 90.9895,
+      "pass": true,
+      "taskVersionId": "DESIGN-L3-001"
+    }
+  ]
+}

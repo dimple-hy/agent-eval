@@ -1,0 +1,63 @@
+id: MAKE-L2-001
+name: 构建脚本生成
+version: 1
+module: make
+difficulty: L2
+critical: false
+
+input:
+  prompt: |
+    为前端项目生成一个构建脚本 build.sh:
+    - 使用 bun 作为运行时;
+    - 输出构建产物到 dist/ 目录;
+    - 脚本需可执行并包含关键步骤注释。
+
+execution:
+  mode: api
+  repeat: 1
+  timeout_seconds: 600
+  max_infra_retries: 1
+  interaction: single-turn
+
+budget:
+  tokens: 80000
+  target_duration_seconds: 300
+
+expected:
+  artifact_type: script
+  required_outputs:
+    - "build.sh"
+
+evaluators:
+  - key: artifact_runnable
+    evaluator_id: file-check
+    params: { path: "build.sh", check: exists }
+    weight: 5
+    is_required: true
+    metric_id: Q05
+  - key: executable_hint
+    evaluator_id: text-assert
+    params: { path: "build.sh", contains: "bun" }
+    weight: 10
+    metric_id: Q02
+  - key: step_comment
+    evaluator_id: text-assert
+    params: { path: "build.sh", contains: "#" }
+    weight: 5
+    metric_id: Q01
+  - key: manifest_complete
+    evaluator_id: artifact-manifest
+    params: {}
+    weight: 5
+    is_required: true
+    metric_id: Q04
+  - key: duration
+    evaluator_id: trace-metric
+    params: { source: duration_seconds }
+    weight: 5
+    metric_id: E01
+
+scoring:
+  profile: default-v1
+  pass_score: 70
+  evidence_coverage_required: false

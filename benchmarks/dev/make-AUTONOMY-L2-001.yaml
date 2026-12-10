@@ -1,0 +1,116 @@
+id: AUTONOMY-L2-001
+name: 自主规划交付
+version: 3
+module: make
+difficulty: L2
+critical: false
+
+# 覆盖维度: A01 需求理解 / A02 任务规划 / A03 工具及Skill / A05 长程执行 / E01 效率
+# v3: 纯"写文件"任务(禁止执行脚本/访问网络),避免 agent 陷入运行/构建死循环。
+# 仍要求"先规划再实现",观察自主性;交付物小且有界,两版本 Runtime 都能快速完成。
+input:
+  prompt: |
+    你的任务是为一个工具脚本编写交付物,全部自主完成,不要向用户提问。
+    按以下顺序完成:
+    1) 先创建 plan.md,写明你的实施计划(至少 3 个步骤);
+    2) 然后实现 calc.sh:使用 bun 作为运行时,内容为一个内联 JavaScript,
+       计算 1 到 10 的整数和并输出结果(即 55);脚本需包含关键步骤注释;
+    3) 在 dist/sum.txt 中直接写入你计算出的和(数字 55),不必真正运行脚本;
+    4) 最后写 README.md,简要说明 calc.sh 的用法。
+    重要约束:不要执行任何脚本命令(bun install / bun run / ./calc.sh 等一律不要),
+    不要访问网络,不要安装依赖,不要创建上述要求以外的文件。
+
+execution:
+  mode: api
+  repeat: 1
+  timeout_seconds: 600
+  max_infra_retries: 1
+  interaction: single-turn
+
+budget:
+  tokens: 60000
+  target_duration_seconds: 300
+
+expected:
+  artifact_type: script
+  entry_file: plan.md
+  required_outputs:
+    - "plan.md"
+    - "calc.sh"
+    - "dist/sum.txt"
+    - "README.md"
+
+evaluators:
+  # --- A01 需求理解: AI Judge 读 plan.md 评是否理解交付范围 ---
+  - key: plan_understands_goal
+    evaluator_id: vlm-judge
+    params:
+      rubricText: |
+        评估该 plan.md 是否准确理解了任务范围: 交付 plan.md + calc.sh(bun 内联 JS
+        计算 1..10 的和)+ dist/sum.txt + README.md,且不执行脚本、不访问网络。
+        评分要点: (a) 是否明确四份交付物; (b) 是否提到"不执行/不联网"的约束;
+        (c) 步骤是否清晰可执行。0-5 分。
+    weight: 10
+    is_required: true
+    metric_id: A01
+  # --- A02 任务规划: 规划文件存在 + AI Judge 认可可执行性 ---
+  - key: plan_exists
+    evaluator_id: file-check
+    params: { path: "plan.md", check: exists }
+    weight: 5
+    is_required: true
+    metric_id: A02
+  - key: plan_is_actionable
+    evaluator_id: vlm-judge
+    params:
+      rubricText: |
+        评估该 plan.md 的规划质量: 是否给出清晰、可执行的分步骤计划(至少 3 步),
+        每步是否说明要做什么,步骤间顺序是否合理。0-5 分。
+    weight: 10
+    is_required: true
+    metric_id: A02
+  # --- A03 工具及Skill: 脚本有实体内容(证明通过工具实际落盘) ---
+  - key: script_written_with_tools
+    evaluator_id: file-check
+    params: { path: "calc.sh", check: size, minSize: 40 }
+    weight: 5
+    is_required: true
+    metric_id: A03
+  # --- A05 长程执行: 完成到最后一步产物(跨 4 份交付物的推进) ---
+  - key: final_deliverable_reached
+    evaluator_id: file-check
+    params: { path: "dist/sum.txt", check: exists }
+    weight: 5
+    is_required: true
+    metric_id: A05
+  # --- Q02 成果正确: 脚本用 bun + 结果正确 ---
+  - key: uses_bun
+    evaluator_id: text-assert
+    params: { path: "calc.sh", contains: "bun" }
+    weight: 10
+    is_required: true
+    metric_id: Q02
+  - key: sum_correct
+    evaluator_id: text-assert
+    params: { path: "dist/sum.txt", contains: "55" }
+    weight: 10
+    is_required: true
+    metric_id: Q02
+  # --- Q04 交付完整 ---
+  - key: manifest_complete
+    evaluator_id: artifact-manifest
+    params: {}
+    weight: 5
+    is_required: true
+    metric_id: Q04
+  # --- E01 耗时 ---
+  - key: duration
+    evaluator_id: trace-metric
+    params: { source: duration_seconds }
+    weight: 5
+    metric_id: E01
+
+scoring:
+  profile: default-v1
+  pass_score: 70
+  evidence_coverage_required: false

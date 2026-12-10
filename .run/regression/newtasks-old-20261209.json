@@ -1,0 +1,47 @@
+{
+  "label": "newtasks-old-20261209",
+  "experimentId": "0a8d19f2-7ca0-4e30-9bc6-56277977b0e1",
+  "status": "completed",
+  "name": "回归·newtasks-old-20261209·20261209-201436",
+  "tasks": [
+    "AUTONOMY-L2-001",
+    "ROBUST-L3-001"
+  ],
+  "repeat": 1,
+  "agentConfigId": "31176ccc-5fc0-4af1-9411-c67f842e0e4a",
+  "passScore": "70",
+  "coverageRequired": false,
+  "summary": {
+    "trialCount": 2,
+    "scoredCount": 2,
+    "completedCount": 2,
+    "passCount": 2,
+    "passRate": 1,
+    "coverageRate": 0.34,
+    "scoreAvg": 95.0004246031746,
+    "scoreByVariant": {
+      "6a5602b5-fe31-4198-93c6-3a1383fb8afc": {
+        "scoreAvg": 95.0004246031746,
+        "passRate": 1,
+        "coverageRate": 0.34,
+        "trials": 2
+      }
+    }
+  },
+  "trials": [
+    {
+      "id": "f8b7e766-cf0c-42be-bf5c-df5c681b002f",
+      "status": "done",
+      "score": 92.01468253968252,
+      "pass": true,
+      "taskVersionId": "ROBUST-L3-001"
+    },
+    {
+      "id": "13ca4c7d-f2e7-45a6-886c-d21dcb738aad",
+      "status": "done",
+      "score": 97.98616666666665,
+      "pass": true,
+      "taskVersionId": "AUTONOMY-L2-001"
+    }
+  ]
+}

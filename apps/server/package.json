@@ -1,0 +1,32 @@
+{
+  "name": "@octoagent-eval/server",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "main": "src/runtime.ts",
+  "types": "src/runtime.ts",
+  "exports": {
+    ".": "./src/runtime.ts",
+    "./server": "./src/index.ts"
+  },
+  "scripts": {
+    "dev": "bun run --watch src/index.ts",
+    "start": "bun run src/index.ts",
+    "seed": "bun run src/seed-cli.ts",
+    "selfcheck": "bun run src/selfcheck-cli.ts"
+  },
+  "dependencies": {
+    "@octoagent-eval/adapters": "*",
+    "@octoagent-eval/evaluator": "*",
+    "@octoagent-eval/evaluation-worker": "*",
+    "@octoagent-eval/execution-worker": "*",
+    "@octoagent-eval/protocol": "*",
+    "@octoagent-eval/scoring": "*",
+    "@octoagent-eval/task-schema": "*",
+    "express": "^4.21.2",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21"
+  }
+}

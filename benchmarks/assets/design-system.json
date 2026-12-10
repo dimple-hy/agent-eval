@@ -1,0 +1,27 @@
+{
+  "name": "OctoAgent Design System",
+  "version": "1.2.0",
+  "colors": {
+    "bg": "#0f172a",
+    "panel": "#111c33",
+    "line": "#24324d",
+    "text": "#e5ecf7",
+    "muted": "#8ba0bf",
+    "accent": "#4f8cff"
+  },
+  "typography": {
+    "font": "-apple-system, PingFang SC",
+    "sizes": {
+      "h1": 22,
+      "h2": 18,
+      "body": 13
+    }
+  },
+  "spacing": {
+    "xs": 4,
+    "sm": 8,
+    "md": 14,
+    "lg": 20,
+    "xl": 28
+  }
+}

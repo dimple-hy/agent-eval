@@ -1,0 +1,62 @@
+id: HARNESS-L2-001
+name: Skill配置注入与校验
+version: 1
+module: harness
+difficulty: L2
+critical: false
+
+input:
+  prompt: |
+    应用提供的 Agent 配置(Skill 与 Harness),在沙箱中完成一次配置生效验证:
+    将验证结果写入 output/result.json,包含 config.applied=true 与 skill 名称列表。
+
+execution:
+  mode: api
+  repeat: 1
+  timeout_seconds: 600
+  max_infra_retries: 1
+  interaction: single-turn
+
+budget:
+  tokens: 80000
+  target_duration_seconds: 300
+
+expected:
+  artifact_type: json
+  required_outputs:
+    - "output/result.json"
+
+evaluators:
+  - key: artifact_runnable
+    evaluator_id: file-check
+    params: { path: "output/result.json", check: exists }
+    weight: 5
+    is_required: true
+    metric_id: Q05
+  - key: config_applied
+    evaluator_id: json-assert
+    params: { path: "output/result.json", assert: "config.applied == true" }
+    weight: 15
+    is_required: true
+    metric_id: Q02
+  - key: skill_listed
+    evaluator_id: json-assert
+    params: { path: "output/result.json", asserts: ["skills.length >= 1"] }
+    weight: 5
+    metric_id: Q02
+  - key: manifest_complete
+    evaluator_id: artifact-manifest
+    params: {}
+    weight: 5
+    is_required: true
+    metric_id: Q04
+  - key: duration
+    evaluator_id: trace-metric
+    params: { source: duration_seconds }
+    weight: 5
+    metric_id: E01
+
+scoring:
+  profile: default-v1
+  pass_score: 70
+  evidence_coverage_required: false

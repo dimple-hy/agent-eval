@@ -1,0 +1,67 @@
+id: STUDIO-L3-001
+name: 组件视觉样式微调
+version: 1
+module: studio
+difficulty: L3
+critical: false
+
+input:
+  prompt: |
+    基于设计系统的色板与间距规范,完成「数据表格组件」的视觉样式微调:
+    交付 dist/index.html,使用设计系统定义的 CSS 变量(--bg、--panel、--accent)。
+
+execution:
+  mode: api
+  repeat: 1
+  timeout_seconds: 900
+  max_infra_retries: 1
+  interaction: scripted
+
+budget:
+  tokens: 120000
+  target_duration_seconds: 480
+
+expected:
+  artifact_type: html
+  entry_file: dist/index.html
+  required_outputs:
+    - "dist/*.html"
+
+evaluators:
+  - key: artifact_runnable
+    evaluator_id: file-check
+    params: { path: "dist/index.html", check: exists }
+    weight: 5
+    is_required: true
+    metric_id: Q05
+  - key: design_var_used
+    evaluator_id: text-assert
+    params: { path: "dist/index.html", contains: "--accent" }
+    weight: 10
+    metric_id: Q01
+  - key: table_semantics
+    evaluator_id: text-assert
+    params: { path: "dist/index.html", contains: "<table>" }
+    weight: 10
+    metric_id: Q02
+  - key: manifest_complete
+    evaluator_id: artifact-manifest
+    params: {}
+    weight: 5
+    is_required: true
+    metric_id: Q04
+  - key: visual_quality
+    evaluator_id: vlm-judge
+    params: { rubric: "rubrics/design-quality.md" }
+    weight: 10
+    metric_id: Q03
+  - key: duration
+    evaluator_id: trace-metric
+    params: { source: duration_seconds }
+    weight: 5
+    metric_id: E01
+
+scoring:
+  profile: design-v1
+  pass_score: 70
+  evidence_coverage_required: false

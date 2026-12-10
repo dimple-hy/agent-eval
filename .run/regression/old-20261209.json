@@ -1,0 +1,119 @@
+{
+  "label": "old-20261209",
+  "experimentId": "d43e860e-1efe-40f8-bedb-d21eef8d96f5",
+  "status": "completed",
+  "name": "回归·old-20261209·20261209-201902",
+  "tasks": [
+    "MAKE-L2-001",
+    "DESIGN-L3-001",
+    "AUTONOMY-L2-001",
+    "ROBUST-L3-001"
+  ],
+  "repeat": 3,
+  "agentConfigId": "31176ccc-5fc0-4af1-9411-c67f842e0e4a",
+  "passScore": "70",
+  "coverageRequired": false,
+  "summary": {
+    "trialCount": 12,
+    "scoredCount": 12,
+    "completedCount": 12,
+    "passCount": 10,
+    "passRate": 0.8333333333333334,
+    "coverageRate": 0.3825,
+    "scoreAvg": 82.3203923500882,
+    "scoreByVariant": {
+      "401b3116-3f63-42b2-9561-f007f4a9cbb7": {
+        "scoreAvg": 82.3203923500882,
+        "passRate": 0.8333333333333334,
+        "coverageRate": 0.3825,
+        "trials": 12
+      }
+    }
+  },
+  "trials": [
+    {
+      "id": "0ae59730-760a-488d-8323-d9657cefd1cf",
+      "status": "done",
+      "score": 91.61011904761904,
+      "pass": true,
+      "taskVersionId": "ROBUST-L3-001"
+    },
+    {
+      "id": "87b31751-e7e7-4985-a517-ae19082e0fa0",
+      "status": "done",
+      "score": 92.12046957671956,
+      "pass": true,
+      "taskVersionId": "ROBUST-L3-001"
+    },
+    {
+      "id": "73aa1497-93c4-459c-a1df-3732f3ad892a",
+      "status": "done",
+      "score": 98.63583333333332,
+      "pass": true,
+      "taskVersionId": "AUTONOMY-L2-001"
+    },
+    {
+      "id": "b5f3168b-7c63-473f-8043-202a109074e4",
+      "status": "done",
+      "score": 98.260875,
+      "pass": true,
+      "taskVersionId": "AUTONOMY-L2-001"
+    },
+    {
+      "id": "f3a4192b-f7a2-40f3-93d1-36a52c708f28",
+      "status": "done",
+      "score": 96.79937499999998,
+      "pass": true,
+      "taskVersionId": "AUTONOMY-L2-001"
+    },
+    {
+      "id": "3f7217d7-bc5b-4dd0-ab6d-ad8ee684a35b",
+      "status": "done",
+      "score": 88.24070767195768,
+      "pass": true,
+      "taskVersionId": "ROBUST-L3-001"
+    },
+    {
+      "id": "f4456af3-bc3e-4bf4-90da-0b06847cdabb",
+      "status": "done",
+      "score": 98.40057142857142,
+      "pass": true,
+      "taskVersionId": "MAKE-L2-001"
+    },
+    {
+      "id": "a71d6449-42ab-4930-9a51-dc928e1e0fca",
+      "status": "done",
+      "score": 98.40466666666669,
+      "pass": true,
+      "taskVersionId": "MAKE-L2-001"
+    },
+    {
+      "id": "d9896968-36e9-43d7-9e0b-d17c35829e4c",
+      "status": "done",
+      "score": 17.94095,
+      "pass": false,
+      "taskVersionId": "DESIGN-L3-001"
+    },
+    {
+      "id": "eb211f5a-21f3-489d-b0c0-23d36001b06a",
+      "status": "done",
+      "score": 17.996916666666667,
+      "pass": false,
+      "taskVersionId": "DESIGN-L3-001"
+    },
+    {
+      "id": "f4e54f27-8f65-4615-a340-b4e1ffb7c155",
+      "status": "done",
+      "score": 91.61503333333333,
+      "pass": true,
+      "taskVersionId": "DESIGN-L3-001"
+    },
+    {
+      "id": "8bb3d747-67ba-48dc-85eb-f5f6e638c54e",
+      "status": "done",
+      "score": 97.81919047619049,
+      "pass": true,
+      "taskVersionId": "MAKE-L2-001"
+    }
+  ]
+}

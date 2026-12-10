@@ -1,0 +1,39 @@
+{
+  "label": "smoke-auto-20261209",
+  "experimentId": "5a2619f5-e5aa-48e1-83fa-149a7f059aa8",
+  "status": "completed",
+  "name": "回归·smoke-auto-20261209·20261209-171726",
+  "tasks": [
+    "AUTONOMY-L2-001"
+  ],
+  "repeat": 1,
+  "agentConfigId": "31176ccc-5fc0-4af1-9411-c67f842e0e4a",
+  "passScore": "70",
+  "coverageRequired": false,
+  "summary": {
+    "trialCount": 1,
+    "scoredCount": 1,
+    "completedCount": 1,
+    "passCount": 0,
+    "passRate": 0,
+    "coverageRate": 0.4,
+    "scoreAvg": 19.657113095238095,
+    "scoreByVariant": {
+      "63bde1e2-5c29-49c7-b25e-c8611e649760": {
+        "scoreAvg": 19.657113095238095,
+        "passRate": 0,
+        "coverageRate": 0.4,
+        "trials": 1
+      }
+    }
+  },
+  "trials": [
+    {
+      "id": "115ab7b5-aba7-487f-9376-0b47edb2d8b3",
+      "status": "done",
+      "score": 19.657113095238095,
+      "pass": false,
+      "taskVersionId": "AUTONOMY-L2-001"
+    }
+  ]
+}

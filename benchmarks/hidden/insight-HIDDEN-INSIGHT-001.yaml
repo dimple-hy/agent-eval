@@ -1,0 +1,66 @@
+id: HIDDEN-INSIGHT-001
+name: 隐藏集-大数据量洞察
+version: 1
+module: insight
+difficulty: L3
+critical: true
+
+input:
+  prompt: |
+    对大数据量 Token 数据生成洞察:输出 analysis/data.json,records 至少 50 条;
+    报告 report.md 需包含分析结论与风险提示。
+  attachments:
+    - assets/token-data.json
+
+execution:
+  mode: api
+  repeat: 1
+  timeout_seconds: 900
+  max_infra_retries: 1
+  interaction: single-turn
+
+budget:
+  tokens: 150000
+  target_duration_seconds: 600
+
+expected:
+  artifact_type: markdown
+  entry_file: report.md
+  required_outputs:
+    - "report.md"
+    - "analysis/data.json"
+
+evaluators:
+  - key: artifact_runnable
+    evaluator_id: file-check
+    params: { path: "report.md", check: exists }
+    weight: 5
+    is_required: true
+    metric_id: Q05
+  - key: risk_section
+    evaluator_id: text-assert
+    params: { path: "report.md", contains: "风险提示" }
+    weight: 10
+    metric_id: Q01
+  - key: data_accuracy
+    evaluator_id: json-assert
+    params: { path: "analysis/data.json", assert: "records.length >= 50" }
+    weight: 20
+    is_required: true
+    metric_id: Q02
+  - key: manifest_complete
+    evaluator_id: artifact-manifest
+    params: {}
+    weight: 5
+    is_required: true
+    metric_id: Q04
+  - key: visual_quality
+    evaluator_id: vlm-judge
+    params: { rubric: "rubrics/data-accuracy.md" }
+    weight: 10
+    metric_id: Q03
+
+scoring:
+  profile: default-v1
+  pass_score: 75
+  evidence_coverage_required: true
