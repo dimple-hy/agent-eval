@@ -94,7 +94,7 @@ export function summarizeScores(
     }
   }
   const coverageRate = totalWeight > 0 ? coveredWeight / totalWeight : 0
-  const score = coverageRate > 0 ? rawSum / coverageRate : 0
+  const score = coveredWeight > 0 ? 100 * rawSum / coveredWeight : 0
   const formal = coverageRate >= 1 - 1e-9
   const pass = score >= passScore && (!evidenceCoverageRequired || formal)
   return { trialId, score, formal, coverageRate, pass, passScore, byMetric }
@@ -161,7 +161,7 @@ export function computeTrialScore(
   }
 
   const coverageRate = totalWeight > 0 ? coveredWeight / totalWeight : 0
-  const score = coverageRate > 0 ? rawSum / coverageRate : 0
+  const score = coveredWeight > 0 ? 100 * rawSum / coveredWeight : 0
   const formal = coverageRate >= 1 - 1e-9
   const pass = score >= passScore && (!evidenceCoverageRequired || formal)
 

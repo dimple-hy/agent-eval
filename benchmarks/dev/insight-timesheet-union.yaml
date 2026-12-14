@@ -1,0 +1,53 @@
+id: INSIGHT-TIME-UNION-001
+name: 重叠班次与休息区间工时核算
+version: 1
+module: insight
+difficulty: L3
+critical: true
+coverage:
+  primary_capability: temporal-aggregation
+  framework: none
+  language: json
+  family: internal-time-union-v1
+  source_id: internal-synthetic-timesheet-v1
+input:
+  prompt: |
+    根据assets/timesheet-union-v1.json交付analysis/timesheet.json，所有时间为UTC，精确到分钟。
+    使用输入固定窗口[windowStart,windowEnd)，区间均为左闭右开。
+    按employeeId分别计算：先将所有shifts裁剪至窗口，空交集丢弃，再取并集，
+    重叠或相邻班次不重复计时，workedMinutes为该并集总分钟数。
+    breaks也先裁剪至窗口并取并集；unpaidMinutes只计breaks并集与shifts并集的交集分钟数，
+    不能把没有上班的休息时间扣掉，重复/重叠休息不能重复扣除。
+    paidMinutes=workedMinutes-unpaidMinutes；overtimeMinutes=max(0,paidMinutes-regularLimitMinutes)。
+    本题固定计价公式：payCents=(paidMinutes+overtimeMinutes)*rateCentsPerMinute，即超出个人窗口额度的分钟按双倍计价。
+    不按天或自然周再划分额度，不按小时舍入，不推断其他工资规则；金额单位为整数分。
+    没有班次的员工也保留0记录，records按employeeId的Unicode升序；输出恰好为以下字段，不添加或遗漏：
+    {"windowStart":"输入值","windowEnd":"输入值","records":[{"employeeId":"原ID",
+    "workedMinutes":0,"unpaidMinutes":0,"paidMinutes":0,"overtimeMinutes":0,"payCents":0}],
+    "summary":{"employeeCount":0,"workedMinutes":0,"unpaidMinutes":0,"paidMinutes":0,"overtimeMinutes":0,"payCents":0}}
+    summary中employeeCount为全部员工数，其他字段为records对应字段之和。所有数量与金额均为JSON整数。
+  attachments: [assets/timesheet-union-v1.json]
+execution:
+  mode: api
+  repeat: 3
+  timeout_seconds: 600
+  max_infra_retries: 1
+  interaction: single-turn
+budget:
+  tokens: 100000
+  target_duration_seconds: 300
+expected:
+  artifact_type: json
+  entry_file: analysis/timesheet.json
+  required_outputs: [analysis/timesheet.json]
+evaluators:
+  - key: timesheet_union_exact
+    evaluator_id: timesheet-union-check
+    params: {path: analysis/timesheet.json, reference: assets/timesheet-union-v1.json}
+    weight: 1
+    is_required: true
+    metric_id: Q02
+scoring:
+  profile: default-v1
+  pass_score: 70
+  evidence_coverage_required: true

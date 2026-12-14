@@ -228,32 +228,32 @@ async function removeAgent(row: AgentConfig) {
       <el-table v-if="agents.length" :data="agents">
         <el-table-column prop="name" label="名称" min-width="180" show-overflow-tooltip />
         <el-table-column label="适配器" width="140">
-          <template #default="{ row }: { row: AgentConfig }">
+          <template #default="{ row }">
             <el-tag :type="adapterTagType(row.adapter)" size="small">{{ ADAPTER_LABEL[row.adapter as AdapterType] ?? row.adapter }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column label="模型" width="150">
-          <template #default="{ row }: { row: AgentConfig }">{{ row.modelId ?? '—' }}</template>
+          <template #default="{ row }">{{ row.modelId ?? '—' }}</template>
         </el-table-column>
         <el-table-column label="模块" width="110">
-          <template #default="{ row }: { row: AgentConfig }">
+          <template #default="{ row }">
             <el-tag size="small" type="info">{{ row.capabilities?.module ?? '—' }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column label="能力摘要" min-width="220" show-overflow-tooltip>
-          <template #default="{ row }: { row: AgentConfig }">{{ capabilityText(row.capabilities) }}</template>
+          <template #default="{ row }">{{ capabilityText(row.capabilities) }}</template>
         </el-table-column>
         <el-table-column label="版本" width="70">
-          <template #default="{ row }: { row: AgentConfig }">v{{ row.version }}</template>
+          <template #default="{ row }">v{{ row.version }}</template>
         </el-table-column>
         <el-table-column label="创建时间" width="170">
-          <template #default="{ row }: { row: AgentConfig }">{{ fmtTs(row.createdAt) }}</template>
+          <template #default="{ row }">{{ fmtTs(row.createdAt) }}</template>
         </el-table-column>
         <el-table-column label="操作" width="220" fixed="right">
-          <template #default="{ row }: { row: AgentConfig }">
-            <el-button size="small" link type="primary" @click="openEdit(row)">编辑</el-button>
-            <el-button size="small" link @click="copyId(row)">复制 ID</el-button>
-            <el-button size="small" link type="danger" @click="removeAgent(row)">删除</el-button>
+          <template #default="{ row }">
+            <el-button size="small" link type="primary" @click="openEdit(row as AgentConfig)">编辑</el-button>
+            <el-button size="small" link @click="copyId(row as AgentConfig)">复制 ID</el-button>
+            <el-button size="small" link type="danger" @click="removeAgent(row as AgentConfig)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>

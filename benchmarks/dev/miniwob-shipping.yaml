@@ -1,0 +1,133 @@
+{
+  "id": "MW-SHIPPING-001",
+  "name": "配送选择与联动费用",
+  "version": 1,
+  "module": "make",
+  "difficulty": "L2",
+  "input": {
+    "prompt": "创建离线配送费用页面index.html。商品金额固定100元；可访问名称为配送方式的select提供value=standard标准配送（运费5）、express加急配送（12）、pickup门店自提（0），初始standard。每次选择实时更新data-testid=fee运费与data-testid=total合计，元素文本为纯数字。data-testid=address-field容器含收货地址标签和输入，自提时隐藏，其他方式显示。来回切换应恢复正确费用和地址显示。 页面需中文标题和清楚可见的标签、控件与反馈，适配390/1440宽度且无水平溢出；仅交付内联样式/脚本的index.html，不依赖网络。"
+  },
+  "execution": {
+    "mode": "api",
+    "interaction": "single-turn",
+    "timeout_seconds": 300,
+    "max_infra_retries": 0
+  },
+  "budget": {
+    "tokens": 60000,
+    "target_duration_seconds": 180
+  },
+  "expected": {
+    "entry_file": "index.html",
+    "required_outputs": [
+      "index.html"
+    ]
+  },
+  "evaluators": [
+    {
+      "key": "render",
+      "evaluator_id": "render-check",
+      "metric_id": "Q05",
+      "is_required": true,
+      "params": {
+        "path": "index.html"
+      }
+    },
+    {
+      "key": "interaction",
+      "evaluator_id": "browser-assert",
+      "metric_id": "Q02",
+      "is_required": true,
+      "params": {
+        "path": "index.html",
+        "steps": [
+          {
+            "action": "count",
+            "selector": "[data-testid=fee]:visible:text-is(\"5\")",
+            "count": 1
+          },
+          {
+            "action": "count",
+            "selector": "[data-testid=total]:visible:text-is(\"105\")",
+            "count": 1
+          },
+          {
+            "action": "select",
+            "role": "combobox",
+            "name": "配送方式",
+            "value": "express"
+          },
+          {
+            "action": "count",
+            "selector": "[data-testid=fee]:visible:text-is(\"12\")",
+            "count": 1
+          },
+          {
+            "action": "count",
+            "selector": "[data-testid=total]:visible:text-is(\"112\")",
+            "count": 1
+          },
+          {
+            "action": "select",
+            "role": "combobox",
+            "name": "配送方式",
+            "value": "pickup"
+          },
+          {
+            "action": "count",
+            "selector": "[data-testid=fee]:visible:text-is(\"0\")",
+            "count": 1
+          },
+          {
+            "action": "count",
+            "selector": "[data-testid=total]:visible:text-is(\"100\")",
+            "count": 1
+          },
+          {
+            "action": "hidden",
+            "selector": "[data-testid=address-field]"
+          },
+          {
+            "action": "select",
+            "role": "combobox",
+            "name": "配送方式",
+            "value": "standard"
+          },
+          {
+            "action": "count",
+            "selector": "[data-testid=total]:visible:text-is(\"105\")",
+            "count": 1
+          },
+          {
+            "action": "visible",
+            "selector": "[data-testid=address-field]"
+          }
+        ]
+      }
+    },
+    {
+      "key": "responsive",
+      "evaluator_id": "responsive-check",
+      "metric_id": "Q03",
+      "is_required": true,
+      "params": {
+        "path": "index.html",
+        "viewports": [
+          {
+            "width": 1440,
+            "height": 900
+          },
+          {
+            "width": 390,
+            "height": 844
+          }
+        ]
+      }
+    }
+  ],
+  "scoring": {
+    "profile": "default-v1",
+    "pass_score": 75,
+    "evidence_coverage_required": true
+  }
+}

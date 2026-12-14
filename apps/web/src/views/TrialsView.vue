@@ -95,33 +95,33 @@ function onPageChange(p: number) {
 
       <el-table v-if="trials.length" :data="trials" size="default" row-class-name="row-clickable" @row-click="(row: Trial) => router.push(`/trials/${row.id}`)">
         <el-table-column prop="id" label="Trial ID" min-width="210">
-          <template #default="{ row }: { row: Trial }"><span class="id-cell">{{ row.id }}</span></template>
+          <template #default="{ row }"><span class="id-cell">{{ row.id }}</span></template>
         </el-table-column>
         <el-table-column label="实验" min-width="150" show-overflow-tooltip>
-          <template #default="{ row }: { row: Trial }">{{ experimentMap.get(row.experimentId) ?? row.experimentId }}</template>
+          <template #default="{ row }">{{ experimentMap.get(row.experimentId) ?? row.experimentId }}</template>
         </el-table-column>
         <el-table-column label="任务" min-width="140" show-overflow-tooltip>
-          <template #default="{ row }: { row: Trial }">{{ row.taskVersion?.name ?? row.taskVersionId }}</template>
+          <template #default="{ row }">{{ row.taskVersion?.name ?? row.taskVersionId }}</template>
         </el-table-column>
         <el-table-column label="变体" width="100">
-          <template #default="{ row }: { row: Trial }">{{ row.variantLabel ?? row.variantId }}</template>
+          <template #default="{ row }">{{ row.variantLabel ?? row.variantId }}</template>
         </el-table-column>
         <el-table-column label="状态" width="90">
-          <template #default="{ row }: { row: Trial }">
+          <template #default="{ row }">
             <el-tag :type="trialStatusMeta(row.status).type" size="small">{{ trialStatusMeta(row.status).label }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column label="耗时" width="90">
-          <template #default="{ row }: { row: Trial }">{{ fmtDuration(row.startedAt, row.finishedAt) }}</template>
+          <template #default="{ row }">{{ fmtDuration(row.startedAt, row.finishedAt) }}</template>
         </el-table-column>
         <el-table-column label="分数" width="70">
-          <template #default="{ row }: { row: Trial }">{{ row.score?.score?.toFixed(1) ?? '—' }}</template>
+          <template #default="{ row }">{{ row.score?.score?.toFixed(1) ?? '—' }}</template>
         </el-table-column>
         <el-table-column label="覆盖率" width="80">
-          <template #default="{ row }: { row: Trial }">{{ pctNumber(row.score?.coverageRate) }}%</template>
+          <template #default="{ row }">{{ pctNumber(row.score?.coverageRate) }}%</template>
         </el-table-column>
         <el-table-column label="配置校验" width="110">
-          <template #default="{ row }: { row: Trial }">
+          <template #default="{ row }">
             <el-tag v-if="configCheckMeta(row.configCheck)" :type="configCheckMeta(row.configCheck)?.type" size="small">
               {{ configCheckMeta(row.configCheck)?.label }}
             </el-tag>
@@ -129,7 +129,7 @@ function onPageChange(p: number) {
           </template>
         </el-table-column>
         <el-table-column label="开始时间" width="170">
-          <template #default="{ row }: { row: Trial }">{{ fmtTs(row.startedAt) }}</template>
+          <template #default="{ row }">{{ fmtTs(row.startedAt) }}</template>
         </el-table-column>
       </el-table>
       <EmptyState v-else text="暂无执行记录" />

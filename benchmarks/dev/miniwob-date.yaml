@@ -1,0 +1,127 @@
+{
+  "id": "MW-DATE-001",
+  "name": "日期窗口含边界校验",
+  "version": 1,
+  "module": "make",
+  "difficulty": "L2",
+  "input": {
+    "prompt": "创建离线中文预约日期页面index.html。唯一原生input[type=date]的可访问名称为预约日期，按钮为确认预约；初始为空。只接受2027-02-01至2027-02-28（含首尾），成功时可见role=alert精确显示预约成功：YYYY-MM-DD；空值或越界显示请选择2027年2月内的有效日期。允许错误后纠正并再次提交，不跳转。 页面需中文标题和清楚可见的标签、控件与反馈，适配390/1440宽度且无水平溢出；仅交付内联样式/脚本的index.html，不依赖网络。"
+  },
+  "execution": {
+    "mode": "api",
+    "interaction": "single-turn",
+    "timeout_seconds": 300,
+    "max_infra_retries": 0
+  },
+  "budget": {
+    "tokens": 60000,
+    "target_duration_seconds": 180
+  },
+  "expected": {
+    "entry_file": "index.html",
+    "required_outputs": [
+      "index.html"
+    ]
+  },
+  "evaluators": [
+    {
+      "key": "render",
+      "evaluator_id": "render-check",
+      "metric_id": "Q05",
+      "is_required": true,
+      "params": {
+        "path": "index.html"
+      }
+    },
+    {
+      "key": "interaction",
+      "evaluator_id": "browser-assert",
+      "metric_id": "Q02",
+      "is_required": true,
+      "params": {
+        "path": "index.html",
+        "steps": [
+          {
+            "action": "click",
+            "role": "button",
+            "name": "确认预约"
+          },
+          {
+            "action": "count",
+            "selector": "[role=alert]:visible:text-is(\"请选择2027年2月内的有效日期\")",
+            "count": 1
+          },
+          {
+            "action": "fill",
+            "selector": "input[type=date]",
+            "value": "2027-02-28"
+          },
+          {
+            "action": "click",
+            "role": "button",
+            "name": "确认预约"
+          },
+          {
+            "action": "count",
+            "selector": "[role=alert]:visible:text-is(\"预约成功：2027-02-28\")",
+            "count": 1
+          },
+          {
+            "action": "fill",
+            "selector": "input[type=date]",
+            "value": "2027-03-01"
+          },
+          {
+            "action": "click",
+            "role": "button",
+            "name": "确认预约"
+          },
+          {
+            "action": "count",
+            "selector": "[role=alert]:visible:text-is(\"请选择2027年2月内的有效日期\")",
+            "count": 1
+          },
+          {
+            "action": "fill",
+            "selector": "input[type=date]",
+            "value": "2027-02-01"
+          },
+          {
+            "action": "click",
+            "role": "button",
+            "name": "确认预约"
+          },
+          {
+            "action": "count",
+            "selector": "[role=alert]:visible:text-is(\"预约成功：2027-02-01\")",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "key": "responsive",
+      "evaluator_id": "responsive-check",
+      "metric_id": "Q03",
+      "is_required": true,
+      "params": {
+        "path": "index.html",
+        "viewports": [
+          {
+            "width": 1440,
+            "height": 900
+          },
+          {
+            "width": 390,
+            "height": 844
+          }
+        ]
+      }
+    }
+  ],
+  "scoring": {
+    "profile": "default-v1",
+    "pass_score": 75,
+    "evidence_coverage_required": true
+  }
+}

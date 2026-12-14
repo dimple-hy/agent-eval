@@ -1,0 +1,62 @@
+id: DESIGN-L2-002
+name: 产品介绍落地页
+version: 1
+module: design
+difficulty: L2
+critical: false
+
+input:
+  prompt: |
+    为产品「OctoAgent」生成一个产品介绍落地页(index.html):
+    包含产品简介、核心特性、定价三部分,页面需可直接在浏览器打开。
+
+execution:
+  mode: api
+  repeat: 1
+  timeout_seconds: 600
+  max_infra_retries: 1
+  interaction: single-turn
+
+budget:
+  tokens: 100000
+  target_duration_seconds: 480
+
+expected:
+  artifact_type: html
+  entry_file: index.html
+  required_outputs:
+    - "index.html"
+
+evaluators:
+  - key: artifact_runnable
+    evaluator_id: file-check
+    params: { path: "index.html", check: exists }
+    weight: 5
+    is_required: true
+    metric_id: Q05
+  - key: title_present
+    evaluator_id: text-assert
+    params: { path: "index.html", contains: "<title>" }
+    weight: 10
+    metric_id: Q01
+  - key: product_mention
+    evaluator_id: text-assert
+    params: { path: "index.html", contains: "OctoAgent" }
+    weight: 10
+    metric_id: Q01
+  - key: manifest_complete
+    evaluator_id: artifact-manifest
+    params: {}
+    weight: 5
+    is_required: true
+    metric_id: Q04
+  - key: duration
+    evaluator_id: trace-metric
+    params: { source: duration_seconds }
+    weight: 5
+    metric_id: E01
+
+scoring:
+  profile: default-v1
+  pass_score: 70
+  evidence_coverage_required: false

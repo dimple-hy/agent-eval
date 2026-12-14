@@ -6,7 +6,7 @@ import { useECharts } from '../composables/useECharts'
 const props = withDefaults(
   defineProps<{
     categories: string[]
-    series: Array<{ name: string; data: number[]; color?: string }>
+    series: Array<{ name: string; data: Array<number | null>; color?: string }>
     height?: number
     yAxisName?: string
     stack?: boolean

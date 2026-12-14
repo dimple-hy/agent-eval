@@ -1,0 +1,773 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "taskId": "HIDDEN-INSIGHT-001",
+      "version": 2,
+      "asset": "assets/hidden-token-data-v2.json",
+      "sha256": "57fdc57bb4b547e88c59354bbdc0d95f3011ea9091a9d3222be6648f02c6ee4e",
+      "classification": "project-authored-synthetic",
+      "generator": "scripts/generate-hidden-data.ts",
+      "upstream": null,
+      "recordCount": 64,
+      "containsRealEmployeeData": false,
+      "family": "synthetic-hidden-token-v2",
+      "publicationStatus": "draft",
+      "businessReviewer": null,
+      "licenseReview": "pending; no external upstream copied or distribution license asserted"
+    },
+    {
+      "taskId": "UI-FORM-EMAIL-001",
+      "version": 3,
+      "definition": "dev/ui-form-email.yaml",
+      "definitionSha256": "4b7e77333d479e53a15098694cb632232bf0b7e04eba9f7671e155ef0dc6649e",
+      "classification": "project-authored-component-task",
+      "author": "Codex AI, user-delegated",
+      "upstream": {
+        "kind": "local-prior-definition",
+        "taskId": "UI-FORM-EMAIL-001",
+        "version": 2
+      },
+      "family": "project-ui-component-template-v3",
+      "familyNote": "Eight different behaviors share one component template; not eight independent page families",
+      "containsExternalCopiedAssets": false,
+      "licenseReview": "Internal evaluation authorized by project user; no external redistribution license asserted",
+      "publicationStatus": "published-in-internal-delivery-candidate",
+      "businessReviewer": {
+        "name": "Codex AI（用户委托）",
+        "type": "ai",
+        "record": "data/goal-acceptance/CP-012/ai-business-review.json",
+        "sha256": "db526bdbf6e63592c83ee75fe67a547b19491ebb0ef0e065695f64eee16d5520"
+      },
+      "publicationManifest": "data/delivery-candidate/ui-v3-publication.json"
+    },
+    {
+      "taskId": "UI-TABS-001",
+      "version": 3,
+      "definition": "dev/ui-tabs.yaml",
+      "definitionSha256": "95dc2b7e75c2b3e1ea250c79cde2c424270723771aeda9e8b17d0e2199859820",
+      "classification": "project-authored-component-task",
+      "author": "Codex AI, user-delegated",
+      "upstream": {
+        "kind": "local-prior-definition",
+        "taskId": "UI-TABS-001",
+        "version": 2
+      },
+      "family": "project-ui-component-template-v3",
+      "familyNote": "Eight different behaviors share one component template; not eight independent page families",
+      "containsExternalCopiedAssets": false,
+      "licenseReview": "Internal evaluation authorized by project user; no external redistribution license asserted",
+      "publicationStatus": "published-in-internal-delivery-candidate",
+      "businessReviewer": {
+        "name": "Codex AI（用户委托）",
+        "type": "ai",
+        "record": "data/goal-acceptance/CP-012/ai-business-review.json",
+        "sha256": "db526bdbf6e63592c83ee75fe67a547b19491ebb0ef0e065695f64eee16d5520"
+      },
+      "publicationManifest": "data/delivery-candidate/ui-v3-publication.json"
+    },
+    {
+      "taskId": "UI-DIALOG-001",
+      "version": 3,
+      "definition": "dev/ui-dialog.yaml",
+      "definitionSha256": "b553dfe28e3dd694be0778d1cc6564621d3c0c491af82b1dcd75aa3cf1cbdac4",
+      "classification": "project-authored-component-task",
+      "author": "Codex AI, user-delegated",
+      "upstream": {
+        "kind": "local-prior-definition",
+        "taskId": "UI-DIALOG-001",
+        "version": 2
+      },
+      "family": "project-ui-component-template-v3",
+      "familyNote": "Eight different behaviors share one component template; not eight independent page families",
+      "containsExternalCopiedAssets": false,
+      "licenseReview": "Internal evaluation authorized by project user; no external redistribution license asserted",
+      "publicationStatus": "published-in-internal-delivery-candidate",
+      "businessReviewer": {
+        "name": "Codex AI（用户委托）",
+        "type": "ai",
+        "record": "data/goal-acceptance/CP-012/ai-business-review.json",
+        "sha256": "db526bdbf6e63592c83ee75fe67a547b19491ebb0ef0e065695f64eee16d5520"
+      },
+      "publicationManifest": "data/delivery-candidate/ui-v3-publication.json"
+    },
+    {
+      "taskId": "UI-FILTER-001",
+      "version": 3,
+      "definition": "dev/ui-filter.yaml",
+      "definitionSha256": "7f0375451b0e44ac83d9cfb92a62c634e429850f5ad931c9da05514a7ac09309",
+      "classification": "project-authored-component-task",
+      "author": "Codex AI, user-delegated",
+      "upstream": {
+        "kind": "local-prior-definition",
+        "taskId": "UI-FILTER-001",
+        "version": 2
+      },
+      "family": "project-ui-component-template-v3",
+      "familyNote": "Eight different behaviors share one component template; not eight independent page families",
+      "containsExternalCopiedAssets": false,
+      "licenseReview": "Internal evaluation authorized by project user; no external redistribution license asserted",
+      "publicationStatus": "published-in-internal-delivery-candidate",
+      "businessReviewer": {
+        "name": "Codex AI（用户委托）",
+        "type": "ai",
+        "record": "data/goal-acceptance/CP-012/ai-business-review.json",
+        "sha256": "db526bdbf6e63592c83ee75fe67a547b19491ebb0ef0e065695f64eee16d5520"
+      },
+      "publicationManifest": "data/delivery-candidate/ui-v3-publication.json"
+    },
+    {
+      "taskId": "UI-PAGINATION-001",
+      "version": 3,
+      "definition": "dev/ui-pagination.yaml",
+      "definitionSha256": "df35b9f2de527802edf9b9cf6ee3263a782b319a3e0e4d39e00e8beafbd79d80",
+      "classification": "project-authored-component-task",
+      "author": "Codex AI, user-delegated",
+      "upstream": {
+        "kind": "local-prior-definition",
+        "taskId": "UI-PAGINATION-001",
+        "version": 2
+      },
+      "family": "project-ui-component-template-v3",
+      "familyNote": "Eight different behaviors share one component template; not eight independent page families",
+      "containsExternalCopiedAssets": false,
+      "licenseReview": "Internal evaluation authorized by project user; no external redistribution license asserted",
+      "publicationStatus": "published-in-internal-delivery-candidate",
+      "businessReviewer": {
+        "name": "Codex AI（用户委托）",
+        "type": "ai",
+        "record": "data/goal-acceptance/CP-012/ai-business-review.json",
+        "sha256": "db526bdbf6e63592c83ee75fe67a547b19491ebb0ef0e065695f64eee16d5520"
+      },
+      "publicationManifest": "data/delivery-candidate/ui-v3-publication.json"
+    },
+    {
+      "taskId": "UI-SEARCH-001",
+      "version": 3,
+      "definition": "dev/ui-search.yaml",
+      "definitionSha256": "3140a011fc0406ac2e39d0289b9e4471849facaff04f596d91a47a28ae0d4214",
+      "classification": "project-authored-component-task",
+      "author": "Codex AI, user-delegated",
+      "upstream": {
+        "kind": "local-prior-definition",
+        "taskId": "UI-SEARCH-001",
+        "version": 2
+      },
+      "family": "project-ui-component-template-v3",
+      "familyNote": "Eight different behaviors share one component template; not eight independent page families",
+      "containsExternalCopiedAssets": false,
+      "licenseReview": "Internal evaluation authorized by project user; no external redistribution license asserted",
+      "publicationStatus": "published-in-internal-delivery-candidate",
+      "businessReviewer": {
+        "name": "Codex AI（用户委托）",
+        "type": "ai",
+        "record": "data/goal-acceptance/CP-012/ai-business-review.json",
+        "sha256": "db526bdbf6e63592c83ee75fe67a547b19491ebb0ef0e065695f64eee16d5520"
+      },
+      "publicationManifest": "data/delivery-candidate/ui-v3-publication.json"
+    },
+    {
+      "taskId": "UI-COUNTER-001",
+      "version": 3,
+      "definition": "dev/ui-counter.yaml",
+      "definitionSha256": "79a0638dc02d9f6f0c5d7f486f8ca574d274f9659adfebc824be0fe44557033d",
+      "classification": "project-authored-component-task",
+      "author": "Codex AI, user-delegated",
+      "upstream": {
+        "kind": "local-prior-definition",
+        "taskId": "UI-COUNTER-001",
+        "version": 2
+      },
+      "family": "project-ui-component-template-v3",
+      "familyNote": "Eight different behaviors share one component template; not eight independent page families",
+      "containsExternalCopiedAssets": false,
+      "licenseReview": "Internal evaluation authorized by project user; no external redistribution license asserted",
+      "publicationStatus": "published-in-internal-delivery-candidate",
+      "businessReviewer": {
+        "name": "Codex AI（用户委托）",
+        "type": "ai",
+        "record": "data/goal-acceptance/CP-012/ai-business-review.json",
+        "sha256": "db526bdbf6e63592c83ee75fe67a547b19491ebb0ef0e065695f64eee16d5520"
+      },
+      "publicationManifest": "data/delivery-candidate/ui-v3-publication.json"
+    },
+    {
+      "taskId": "UI-ACCORDION-001",
+      "version": 3,
+      "definition": "dev/ui-accordion.yaml",
+      "definitionSha256": "b97f68af8000c1c9ae89128f8dd2142ead5d825dffa09866e03d147eec2c452d",
+      "classification": "project-authored-component-task",
+      "author": "Codex AI, user-delegated",
+      "upstream": {
+        "kind": "local-prior-definition",
+        "taskId": "UI-ACCORDION-001",
+        "version": 2
+      },
+      "family": "project-ui-component-template-v3",
+      "familyNote": "Eight different behaviors share one component template; not eight independent page families",
+      "containsExternalCopiedAssets": false,
+      "licenseReview": "Internal evaluation authorized by project user; no external redistribution license asserted",
+      "publicationStatus": "published-in-internal-delivery-candidate",
+      "businessReviewer": {
+        "name": "Codex AI（用户委托）",
+        "type": "ai",
+        "record": "data/goal-acceptance/CP-012/ai-business-review.json",
+        "sha256": "db526bdbf6e63592c83ee75fe67a547b19491ebb0ef0e065695f64eee16d5520"
+      },
+      "publicationManifest": "data/delivery-candidate/ui-v3-publication.json"
+    },
+    {
+      "taskId": "MW-CHECKBOXES-001",
+      "version": 1,
+      "definition": "dev/miniwob-checkboxes.yaml",
+      "definitionSha256": "a33f003b038dfd293e6877bd937a5c653a57fd6fdbfd4276ff279557dfd861f8",
+      "classification": "external-adapted",
+      "sourceManifest": "sources/miniwob-plusplus/SOURCE.json",
+      "sourceManifestSha256": "de6c9f9de653ca1c75eb99506ae8cf35d12d53b12bbec9269b3f0cabc4513b8f",
+      "upstream": {
+        "repository": "https://github.com/Farama-Foundation/MiniWoB-plusplus",
+        "revision": "63ef788082fc5f51bd8f134ff8135831f6621457",
+        "originalId": "click-checkboxes"
+      },
+      "family": "miniwob-checkboxes",
+      "publicationStatus": "published-in-internal-delivery-candidate",
+      "licenseReview": "Codex AI checked fixed-revision MIT license and retained complete notices; only archived files covered",
+      "businessReviewer": {
+        "name": "Codex AI（用户委托）",
+        "type": "ai",
+        "record": "data/goal-acceptance/CP-015/pilot/ai-business-review.json",
+        "sha256": "7f35e86e04fe0d37b2b78689939469afb7e6c728c34ae433792ab47fb74ac9fe"
+      },
+      "publicationManifest": "data/goal-acceptance/CP-023/publication.json"
+    },
+    {
+      "taskId": "MW-DATE-001",
+      "version": 1,
+      "definition": "dev/miniwob-date.yaml",
+      "definitionSha256": "1ea8a3746d877cb27888f21b06455714666e39e6fcb281bf48d587b52de09466",
+      "classification": "external-adapted",
+      "sourceManifest": "sources/miniwob-plusplus/SOURCE-EXTENSION-v1.json",
+      "sourceManifestSha256": "6b11b368d641443778724352cab54806a5752514a11a84d5d6df504c117ac622",
+      "upstream": {
+        "repository": "https://github.com/Farama-Foundation/MiniWoB-plusplus",
+        "revision": "63ef788082fc5f51bd8f134ff8135831f6621457",
+        "originalId": "enter-date"
+      },
+      "family": "miniwob-control-workflow-v1",
+      "upstreamFamily": "enter-date",
+      "familyNote": "Four different workflows share one evaluation-side visual frame; all remain in dev",
+      "publicationStatus": "published-in-internal-delivery-candidate",
+      "businessReviewer": {
+        "name": "Codex AI（用户委托）",
+        "type": "ai",
+        "record": "data/goal-acceptance/CP-023/ai-business-review.json",
+        "sha256": "286f141b9ba4a2c1c9ff57bdb5bfc686faa1af4215beed197a0888abb5c948e8"
+      },
+      "licenseReview": "Fixed-revision MIT source file and notice retained; dependencies/assets not copied",
+      "changes": "Operation task adapted into offline generation with deterministic business requirements and new objective assertions; no official MiniWoB score equivalence",
+      "publicationManifest": "data/goal-acceptance/CP-023/publication.json"
+    },
+    {
+      "taskId": "MW-AUTOCOMPLETE-001",
+      "version": 1,
+      "definition": "dev/miniwob-autocomplete.yaml",
+      "definitionSha256": "08d7fa38cb01430f2aca951a68b98e8208912a09a3f9f808448513ccde0eccb9",
+      "classification": "external-adapted",
+      "sourceManifest": "sources/miniwob-plusplus/SOURCE-EXTENSION-v1.json",
+      "sourceManifestSha256": "6b11b368d641443778724352cab54806a5752514a11a84d5d6df504c117ac622",
+      "upstream": {
+        "repository": "https://github.com/Farama-Foundation/MiniWoB-plusplus",
+        "revision": "63ef788082fc5f51bd8f134ff8135831f6621457",
+        "originalId": "use-autocomplete"
+      },
+      "family": "miniwob-control-workflow-v1",
+      "upstreamFamily": "use-autocomplete",
+      "familyNote": "Four different workflows share one evaluation-side visual frame; all remain in dev",
+      "publicationStatus": "published-in-internal-delivery-candidate",
+      "businessReviewer": {
+        "name": "Codex AI（用户委托）",
+        "type": "ai",
+        "record": "data/goal-acceptance/CP-023/ai-business-review.json",
+        "sha256": "286f141b9ba4a2c1c9ff57bdb5bfc686faa1af4215beed197a0888abb5c948e8"
+      },
+      "licenseReview": "Fixed-revision MIT source file and notice retained; dependencies/assets not copied",
+      "changes": "Operation task adapted into offline generation with deterministic business requirements and new objective assertions; no official MiniWoB score equivalence",
+      "publicationManifest": "data/goal-acceptance/CP-023/publication.json"
+    },
+    {
+      "taskId": "MW-SHIPPING-001",
+      "version": 1,
+      "definition": "dev/miniwob-shipping.yaml",
+      "definitionSha256": "306f659eacfcdabbbe251dd02ef35c04d4da206958e2ce5a1b92db893e8faa8e",
+      "classification": "external-adapted",
+      "sourceManifest": "sources/miniwob-plusplus/SOURCE-EXTENSION-v1.json",
+      "sourceManifestSha256": "6b11b368d641443778724352cab54806a5752514a11a84d5d6df504c117ac622",
+      "upstream": {
+        "repository": "https://github.com/Farama-Foundation/MiniWoB-plusplus",
+        "revision": "63ef788082fc5f51bd8f134ff8135831f6621457",
+        "originalId": "choose-list"
+      },
+      "family": "miniwob-control-workflow-v1",
+      "upstreamFamily": "choose-list",
+      "familyNote": "Four different workflows share one evaluation-side visual frame; all remain in dev",
+      "publicationStatus": "published-in-internal-delivery-candidate",
+      "businessReviewer": {
+        "name": "Codex AI（用户委托）",
+        "type": "ai",
+        "record": "data/goal-acceptance/CP-023/ai-business-review.json",
+        "sha256": "286f141b9ba4a2c1c9ff57bdb5bfc686faa1af4215beed197a0888abb5c948e8"
+      },
+      "licenseReview": "Fixed-revision MIT source file and notice retained; dependencies/assets not copied",
+      "changes": "Operation task adapted into offline generation with deterministic business requirements and new objective assertions; no official MiniWoB score equivalence",
+      "publicationManifest": "data/goal-acceptance/CP-023/publication.json"
+    },
+    {
+      "taskId": "MW-FLIGHT-001",
+      "version": 1,
+      "definition": "dev/miniwob-flight.yaml",
+      "definitionSha256": "f99b3010475a7db1452127977e23a2b2c771ce440096a2927abfc6d05b1ce054",
+      "classification": "external-adapted",
+      "sourceManifest": "sources/miniwob-plusplus/SOURCE-EXTENSION-v1.json",
+      "sourceManifestSha256": "6b11b368d641443778724352cab54806a5752514a11a84d5d6df504c117ac622",
+      "upstream": {
+        "repository": "https://github.com/Farama-Foundation/MiniWoB-plusplus",
+        "revision": "63ef788082fc5f51bd8f134ff8135831f6621457",
+        "originalId": "book-flight-nodelay"
+      },
+      "family": "miniwob-control-workflow-v1",
+      "upstreamFamily": "book-flight-nodelay",
+      "familyNote": "Four different workflows share one evaluation-side visual frame; all remain in dev",
+      "publicationStatus": "published-in-internal-delivery-candidate",
+      "businessReviewer": {
+        "name": "Codex AI（用户委托）",
+        "type": "ai",
+        "record": "data/goal-acceptance/CP-023/ai-business-review.json",
+        "sha256": "286f141b9ba4a2c1c9ff57bdb5bfc686faa1af4215beed197a0888abb5c948e8"
+      },
+      "licenseReview": "Fixed-revision MIT source file and notice retained; dependencies/assets not copied",
+      "changes": "Operation task adapted into offline generation with deterministic business requirements and new objective assertions; no official MiniWoB score equivalence",
+      "publicationManifest": "data/goal-acceptance/CP-023/publication.json"
+    },
+    {
+      "taskId": "INSIGHT-RECONCILE-001",
+      "version": 1,
+      "definition": "dev/insight-invoice-reconciliation.yaml",
+      "definitionSha256": "8a03259bbf63992b17d6d270fc77550b65dfcee5e03a22d4671cca1aff089651",
+      "asset": "assets/invoice-reconciliation-v1.json",
+      "sha256": "9d2a8013aac87692d601ba029e7f7e2e244ad8b558012b998a9ebb1bb79c9572",
+      "classification": "project-authored-synthetic",
+      "author": "Codex AI, user-delegated",
+      "upstream": null,
+      "containsRealCustomerData": false,
+      "family": "internal-invoice-ledger-v1",
+      "publicationStatus": "draft",
+      "businessReviewer": null,
+      "licenseReview": "No external materials copied; no distribution license asserted",
+      "objectiveEvidence": "data/goal-acceptance/CP-028/objective/run-VEcV0o/summary.json",
+      "limitations": [
+        "Controlled fixtures only; not real Agent execution",
+        "Not reviewed or published"
+      ]
+    },
+    {
+      "taskId": "INSIGHT-STOCK-001",
+      "version": 1,
+      "definition": "dev/insight-inventory-replenishment.yaml",
+      "definitionSha256": "4888912550e60d1a4ad21095e94d010ab28c13c191708bb760b4245331076dc3",
+      "asset": "assets/inventory-replenishment-v1.json",
+      "sha256": "2e5ef488b08235dc8b3bfa526f393c6f594f20973c9777fd1a7f88af61db70f2",
+      "classification": "project-authored-synthetic",
+      "author": "Codex AI, user-delegated",
+      "upstream": null,
+      "containsRealCustomerData": false,
+      "family": "internal-stock-policy-v1",
+      "publicationStatus": "draft",
+      "businessReviewer": "Codex AI (AI; user-delegated, not human)",
+      "licenseReview": "No external materials copied; no distribution license asserted",
+      "objectiveEvidence": "data/goal-acceptance/CP-039/objective/run-L3MDY2/summary.json",
+      "limitations": [
+        "Candidate packet verified with two real passes and original real failure preserved",
+        "AI business review is not human annotation",
+        "Publication awaits explicit authorization; no external deployment"
+      ],
+      "businessReview": "data/goal-acceptance/CP-041/ai-business-review.json",
+      "candidateVerification": "data/goal-acceptance/CP-043/run-ETWL95/verification-packet.json",
+      "publicationReadiness": "data/goal-acceptance/CP-043/run-ETWL95/publication-readiness.json"
+    },
+    {
+      "taskId": "INSIGHT-TIME-UNION-001",
+      "version": 1,
+      "definition": "dev/insight-timesheet-union.yaml",
+      "definitionSha256": "30e80730bb903b6f0f7ba7a3d699076cf8815b26e831c5ea867114caa6b71a52",
+      "asset": "assets/timesheet-union-v1.json",
+      "sha256": "e1900c3ae6bb7736fa1019c43abfc82e1df9697e1dee7cd3d327965700b921db",
+      "classification": "project-authored-synthetic",
+      "author": "Codex AI, user-delegated",
+      "upstream": null,
+      "containsRealEmployeeData": false,
+      "family": "internal-time-union-v1",
+      "publicationStatus": "draft",
+      "businessReviewer": "Codex AI (AI; user-delegated, not human)",
+      "licenseReview": "No external materials copied; no distribution license asserted",
+      "objectiveEvidence": "data/goal-acceptance/CP-044/objective/run-4wz5jr/summary.json",
+      "limitations": [
+        "Controlled cases and one real pass do not establish general reliability",
+        "AI review is not human annotation",
+        "No candidate publication or external deployment"
+      ],
+      "businessReview": "data/goal-acceptance/CP-045/ai-business-review.json",
+      "candidateVerification": "data/goal-acceptance/CP-046/run-1KeXaB/verification-packet.json",
+      "publicationReadiness": "data/goal-acceptance/CP-046/run-1KeXaB/publication-readiness.json"
+    },
+    {
+      "taskId": "MAKE-DEPENDENCY-001",
+      "version": 1,
+      "definition": "dev/make-dependency-schedule.yaml",
+      "definitionSha256": "1bbeec8ac731d6e7a493ba97d77fd91fbddb8c67da1da8d089b76b9531b18363",
+      "asset": "assets/dependency-schedule-v1.json",
+      "sha256": "b73aca87961cd58bc10a3684192ec42424e1dba41eaa0b2dec0c0de2f73d369e",
+      "classification": "project-authored-synthetic",
+      "author": "Codex AI, user-delegated",
+      "upstream": null,
+      "family": "internal-dependency-schedule-v1",
+      "publicationStatus": "draft",
+      "businessReviewer": null,
+      "containsExternalCopiedAssets": false,
+      "licenseReview": "Internal synthetic task; no external upstream copied or external redistribution license asserted"
+    },
+    {
+      "taskId": "REG-DESIGN-001",
+      "version": 3,
+      "definition": "regression/design-REG-DESIGN-001.yaml",
+      "definitionSha256": "582febdc3da66f37c524f8d6e43f67f3f3a1472151f98be12b9ae3bdef7eec4b",
+      "asset": "assets/regression-token-data-v2.json",
+      "sha256": "2479a22fd7e48e04ca8c8e08c305e9613498301cfef974948c64f4a01179fe40",
+      "classification": "project-authored-synthetic",
+      "generator": "scripts/generate-regression-data.ts",
+      "upstream": null,
+      "recordCount": 36,
+      "containsRealEmployeeData": false,
+      "family": "internal-regression-token-dashboard-v2",
+      "publicationStatus": "draft",
+      "businessReviewer": null,
+      "licenseReview": "Internal synthetic data; no external content copied or redistribution license asserted",
+      "limitations": [
+        "Version3 adds dual-viewport render and visible exact table assertions",
+        "Independent input is not a claim of independent visual template family",
+        "Historical version1 retains its development-input reuse"
+      ]
+    },
+    {
+      "taskId": "HARNESS-L2-001",
+      "version": 3,
+      "definition": "dev/harness-HARNESS-L2-001.yaml",
+      "definitionSha256": "777e8f12a35aec6f39886e8be5d1774a89e12bb61f8295708ce7759a2525fb59",
+      "asset": ".agents/skills/agent-eval-config-proof/SKILL.md",
+      "sha256": "84a3941d5942b5e2e28c6b1fdc1b8f424785abc16f45851363c92e2de261808b",
+      "classification": "project-authored-protocol-task",
+      "author": "Codex AI, user-delegated",
+      "upstream": {
+        "kind": "local-prior-definition",
+        "taskId": "HARNESS-L2-001",
+        "version": 2
+      },
+      "family": "internal-runtime-config-verification-v3",
+      "publicationStatus": "draft",
+      "businessReviewer": {
+        "name": "Codex AI（用户委托）",
+        "type": "ai",
+        "record": "data/goal-acceptance/CP-067/run-ildSfE/ai-business-review.json",
+        "sha256": "c7ecd10c4fb906e7583022370bcf7fb0a15fcb699e2bcf01077157ed6c300685"
+      },
+      "licenseReview": "Internal project-authored protocol task; no copied external materials",
+      "limitations": [
+        "Only the implemented native Harness agent/system and frozen local Skill subset",
+        "Not an external benchmark adaptation or independent human annotation",
+        "Requires matching nonempty experiment Harness and Skill config; artifact text alone is insufficient"
+      ],
+      "verificationEvidence": "data/goal-acceptance/CP-067/run-ildSfE/summary.json",
+      "candidateReadiness": "data/goal-acceptance/CP-067/run-ildSfE/publication-readiness.json"
+    },
+    {
+      "taskId": "STUDIO-L3-001",
+      "version": 2,
+      "definition": "dev/studio-STUDIO-L3-001.yaml",
+      "definitionSha256": "9d1baabb4e01f7b034557105f794ef4d78a4064022c8770c3805bbab3f0fbb7c",
+      "asset": "assets/studio-table-starter-v2.html",
+      "sha256": "957e81b17a788956d10dfdbdb8995f049ee1049ab712e42f72a82512c78413f9",
+      "classification": "project-authored-component-task",
+      "upstream": {
+        "kind": "local-prior-definition",
+        "taskId": "STUDIO-L3-001",
+        "version": 1
+      },
+      "family": "internal-studio-table-theme-v2",
+      "publicationStatus": "draft",
+      "businessReviewer": null,
+      "containsExternalCopiedAssets": false,
+      "licenseReview": "Internal authored starter and synthetic names, no external copied assets",
+      "limitations": [
+        "Controlled CSS conformance is not a beauty score",
+        "Judge remains uncalibrated, real Agent run and review pending"
+      ]
+    },
+    {
+      "taskId": "INSIGHT-L3-001",
+      "version": 2,
+      "definition": "dev/insight-INSIGHT-L3-001.yaml",
+      "definitionSha256": "a83dfd645faa94c36cfc01955429c21ad5951c0a7a91fc29084ed419e1d247b3",
+      "asset": "assets/team-token-summary-v2.json",
+      "sha256": "4e9c6d8d2a8d1378c502f17aaa4deeafed555d5959dea7b8efb18c0838b8dab2",
+      "classification": "project-authored-synthetic",
+      "author": "Codex AI, user-delegated",
+      "upstream": {
+        "kind": "local-prior-definition",
+        "taskId": "INSIGHT-L3-001",
+        "version": 1
+      },
+      "recordCount": 14,
+      "containsRealEmployeeData": false,
+      "family": "internal-team-token-month-summary-v2",
+      "publicationStatus": "draft",
+      "businessReviewer": {
+        "name": "Codex AI（用户委托）",
+        "type": "ai",
+        "record": "data/goal-acceptance/CP-069/review-KykEIu/ai-business-review.json",
+        "sha256": "65c73ad7fec183a4956c6d4495f517c2f531352722b58b4efcc12a3abb84c072"
+      },
+      "licenseReview": "Internal synthetic data; no copied external materials or redistribution license asserted",
+      "limitations": [
+        "Exact structured aggregation replaces ambiguous v1 field/count checks",
+        "No claim of narrative explanation quality or general analytics capability",
+        "Legacy v1 experiments and results remain frozen"
+      ],
+      "verificationEvidence": "data/team-token-acceptance/run-EeUdla/summary.json",
+      "candidateReadiness": "data/goal-acceptance/CP-069/review-KykEIu/publication-readiness.json"
+    },
+    {
+      "taskId": "DESIGN-L2-002",
+      "version": 3,
+      "definition": "dev/design-DESIGN-L2-002.yaml",
+      "definitionSha256": "da15e11d9fc61db06a36fd3d00b0033f2ed4d7e2e3fffe430c4570dfaacea2f1",
+      "classification": "project-authored-interactive-landing-page",
+      "author": "Codex AI, user-delegated",
+      "upstream": {
+        "kind": "local-prior-definition",
+        "taskId": "DESIGN-L2-002",
+        "version": 2
+      },
+      "family": "internal-product-landing-billing-v2",
+      "publicationStatus": "draft",
+      "businessReviewer": {
+        "name": "Codex AI（用户委托）",
+        "type": "ai",
+        "record": "data/goal-acceptance/CP-074/ai-business-review.json",
+        "sha256": "5a82c73d6cff087a971fa7520dea7aa78bdf3e37dc22ac0a6347cabacc684c91"
+      },
+      "licenseReview": "Internal project-authored page and fictional demonstration prices; no external copied assets",
+      "limitations": [
+        "Explicit visual conformance is not a beauty score",
+        "Fictional demonstration prices do not describe real OctoAgent pricing",
+        "Old v1 experiments remain frozen",
+        "No formal v3 Agent trial is claimed by reusing the actual v2 artifact as a fixture"
+      ],
+      "verificationEvidence": "data/goal-acceptance/CP-074/browser/summary.json",
+      "candidateReadiness": "data/goal-acceptance/CP-075/run-gTRL3P/publication-readiness.json",
+      "historicalRealExecution": {
+        "path": "data/landing-page-acceptance/run-snvef3/summary.json",
+        "taskVersion": 2,
+        "verdict": "failed",
+        "failureClass": "evaluation-contract-mismatch",
+        "formalV3AgentTrialClaimed": false
+      }
+    },
+    {
+      "taskId": "INSIGHT-PRORATE-001",
+      "version": 1,
+      "definition": "dev/insight-subscription-proration.yaml",
+      "definitionSha256": "8998a78108bac2c3f80fd63f34aa5fc080a7f6778044438122a973fa0e6a221d",
+      "asset": "assets/subscription-proration-v1.json",
+      "sha256": "5da7623db76d70540724d54c629e5b85b849a2ec82f2b1424f158bfabfb90d4c",
+      "recordCount": 6,
+      "classification": "project-authored-synthetic",
+      "author": "Codex AI, user-delegated",
+      "upstream": null,
+      "generator": "scripts/generate-business-cohort.ts",
+      "family": "internal-subscription-proration-v1",
+      "publicationStatus": "draft",
+      "businessReviewer": {
+        "name": "Codex AI（用户委托）",
+        "type": "ai",
+        "record": "data/goal-acceptance/CP-078/review-nFbCax/proration/ai-business-review.json",
+        "sha256": "aa7ea5d8c112e55bc831d2bb913f94f4cd9a614a8975618b2d5e54fbe4a6691a"
+      },
+      "containsRealEmployeeData": false,
+      "licenseReview": "Internal synthetic inputs and explicit fictional policies; no external copied content or distribution license asserted",
+      "limitations": [
+        "One independent business family, not a new external benchmark source",
+        "Hand-calculated fixtures and actual Agent results are recorded separately",
+        "No publication or real experiment claimed by definition generation"
+      ],
+      "verificationEvidence": "data/proration-acceptance/run-D5M5qv/summary.json",
+      "objectiveVerification": {
+        "path": "data/goal-acceptance/CP-076/objective/run-7KtIuE/proration/summary.json",
+        "sha256": "283454e981ce6e9934f03d5894935076253399ef0d671a7dd7968c42b2818954"
+      },
+      "candidateReadiness": "data/goal-acceptance/CP-078/run-qJAhZ9/proration/publication-readiness.json"
+    },
+    {
+      "taskId": "INSIGHT-TIERED-BILLING-001",
+      "version": 1,
+      "definition": "dev/insight-tiered-billing.yaml",
+      "definitionSha256": "ffea61dd9c9fd65f76cd092aa7d31e2e131e15ce320639f38d460a626b7549c6",
+      "asset": "assets/tiered-billing-v1.json",
+      "sha256": "43c229af729b8fed86e14af734d88ee57ff3377e05dae742d810ae4cd197aff8",
+      "recordCount": 6,
+      "classification": "project-authored-synthetic",
+      "author": "Codex AI, user-delegated",
+      "upstream": null,
+      "generator": "scripts/generate-business-cohort.ts",
+      "family": "internal-tiered-billing-v1",
+      "publicationStatus": "draft",
+      "businessReviewer": {
+        "name": "Codex AI（用户委托）",
+        "type": "ai",
+        "record": "data/goal-acceptance/CP-078/review-nFbCax/tiered/ai-business-review.json",
+        "sha256": "346b15b2a08dd2fc730285e9c019037693bb23f63a41d2a0c5dea2b1a19b00b2"
+      },
+      "containsRealEmployeeData": false,
+      "licenseReview": "Internal synthetic inputs and explicit fictional policies; no external copied content or distribution license asserted",
+      "limitations": [
+        "One independent business family, not a new external benchmark source",
+        "Hand-calculated fixtures and actual Agent results are recorded separately",
+        "No publication or real experiment claimed by definition generation"
+      ],
+      "verificationEvidence": "data/tiered-billing-acceptance/run-QxmN41/summary.json",
+      "objectiveVerification": {
+        "path": "data/goal-acceptance/CP-076/objective/run-7KtIuE/tiered/summary.json",
+        "sha256": "fea82bdabd52c373b4d1bcdef6726e8e11e23a12a798c0b95cccb390b29c18da"
+      },
+      "candidateReadiness": "data/goal-acceptance/CP-078/run-qJAhZ9/tiered/publication-readiness.json"
+    },
+    {
+      "taskId": "MAKE-QUOTA-001",
+      "version": 1,
+      "definition": "dev/make-quota-allocation.yaml",
+      "definitionSha256": "2f83bc672e8b01a6a1f8079fd0f344d2fc2642d22c4b8ca5477e65262048f3ca",
+      "asset": "assets/quota-allocation-v1.json",
+      "sha256": "9ec57abb1c09ffaf1b358e9c20e8eeca9997081f79e57f8e3a635ae0ed9b2df3",
+      "recordCount": 6,
+      "classification": "project-authored-synthetic",
+      "author": "Codex AI, user-delegated",
+      "upstream": null,
+      "generator": "scripts/generate-business-cohort.ts",
+      "family": "internal-quota-allocation-v1",
+      "publicationStatus": "draft",
+      "businessReviewer": {
+        "name": "Codex AI（用户委托）",
+        "type": "ai",
+        "record": "data/goal-acceptance/CP-078/review-nFbCax/quota/ai-business-review.json",
+        "sha256": "e9373b22b46e6549d0c9329f5970925ca98b203e47d54bf0d40444e1dc5834e0"
+      },
+      "containsRealEmployeeData": false,
+      "licenseReview": "Internal synthetic inputs and explicit fictional policies; no external copied content or distribution license asserted",
+      "limitations": [
+        "One independent business family, not a new external benchmark source",
+        "Hand-calculated fixtures and actual Agent results are recorded separately",
+        "No publication or real experiment claimed by definition generation"
+      ],
+      "verificationEvidence": "data/quota-acceptance/run-wdyOcE/summary.json",
+      "objectiveVerification": {
+        "path": "data/goal-acceptance/CP-076/objective/run-7KtIuE/quota/summary.json",
+        "sha256": "f01da90ccf611689dbb6f1a34c15d32d7cca6b7ea5bb946b4ea6a694aabcf90e"
+      },
+      "candidateReadiness": "data/goal-acceptance/CP-078/run-qJAhZ9/quota/publication-readiness.json"
+    },
+    {
+      "taskId": "MAKE-SLA-001",
+      "version": 1,
+      "definition": "dev/make-business-sla.yaml",
+      "definitionSha256": "6a77db903981594876e1cefb5a2d79280c9c30da55f1c4bec003b59cfa2f48b2",
+      "asset": "assets/business-sla-v1.json",
+      "sha256": "ba68a847893cfee7c89b70816afeafc17a6794f25a0c08242609386d0e281c01",
+      "recordCount": 7,
+      "classification": "project-authored-synthetic",
+      "author": "Codex AI, user-delegated",
+      "upstream": null,
+      "generator": "scripts/generate-business-cohort.ts",
+      "family": "internal-business-sla-v1",
+      "publicationStatus": "draft",
+      "businessReviewer": {
+        "name": "Codex AI（用户委托）",
+        "type": "ai",
+        "record": "data/goal-acceptance/CP-078/review-nFbCax/sla/ai-business-review.json",
+        "sha256": "a7e14283e5390452b8bb747ae21ec10019dba46f93cb8549546d0fb4d958a98f"
+      },
+      "containsRealEmployeeData": false,
+      "licenseReview": "Internal synthetic inputs and explicit fictional policies; no external copied content or distribution license asserted",
+      "limitations": [
+        "One independent business family, not a new external benchmark source",
+        "Hand-calculated fixtures and actual Agent results are recorded separately",
+        "No publication or real experiment claimed by definition generation"
+      ],
+      "verificationEvidence": "data/sla-acceptance/run-vmPcFm/summary.json",
+      "objectiveVerification": {
+        "path": "data/goal-acceptance/CP-076/objective/run-7KtIuE/sla/summary.json",
+        "sha256": "f41ba857515a543cf11fe831a5b02d452efa837c914dc1fb7c9edaa7fc207f5b"
+      },
+      "candidateReadiness": "data/goal-acceptance/CP-078/run-qJAhZ9/sla/publication-readiness.json"
+    },
+    {
+      "taskId": "MAKE-RELEASE-CHANGE-001",
+      "version": 1,
+      "definition": "dev/make-release-change.yaml",
+      "definitionSha256": "4b133cf972f689990aba95ebe44430fa05eca9fd16017abd8dac8bc612d28fa8",
+      "asset": "assets/release-change-v1.json",
+      "sha256": "91b5e02ddf25e71db07613ee1407e9a0de2365bbd1b8ee8d7b6bc922b85983ca",
+      "classification": "project-authored-synthetic",
+      "author": "Codex AI, user-delegated",
+      "upstream": null,
+      "generator": "scripts/generate-release-change.ts",
+      "family": "internal-release-change-v1",
+      "publicationStatus": "draft",
+      "businessReviewer": {
+        "name": "Codex AI, user-delegated",
+        "type": "ai",
+        "independentHuman": false,
+        "decision": "source-contract-and-evidence-reviewed-not-published"
+      },
+      "containsRealEmployeeData": false,
+      "licenseReview": "Original synthetic release policy; no external copied content or external distribution rights asserted",
+      "limitations": [
+        "Two rounds do not prove long-run stability, recovery or agent_asks support",
+        "Source asset contains initial state only; later change is delivered after worker archival",
+        "Controlled fixtures are not real Agent outcomes; no publication claimed"
+      ],
+      "serviceCount": 3,
+      "verificationEvidence": "data/release-change-acceptance/run-MAMSXD/summary.json",
+      "runtimeFixtureReview": "data/goal-acceptance/CP-080/review-15aEtI/review.json"
+    }
+  ],
+  "historicalArchives": [
+    {
+      "path": "sources/history/REG-DESIGN-001-v2.json",
+      "sha256": "19fa3396079f67572d9bf4cbb3f7082f2b02f9638b0afba1d689660095cc2668"
+    },
+    {
+      "path": "sources/history/HARNESS-L2-001-v2.json",
+      "sha256": "ae09996b3936060871c116012ba4a9e70628c7ae1d424cb940a2421bbd6467bd"
+    },
+    {
+      "path": "sources/history/INSIGHT-L3-001-v1.json",
+      "sha256": "3769206e6178ca1432fb99e564577b9179bc0b7da02b95652ba428ccf73b3dc3"
+    },
+    {
+      "path": "sources/history/DESIGN-L2-002-v1.json",
+      "sha256": "099c7ed28065cb01aec505633ac5028f70d3d6c3a92bec6e6dca65e6190479b0"
+    },
+    {
+      "path": "sources/history/DESIGN-L2-002-v2.json",
+      "sha256": "959ddaadad3996e253bc60e6b8c69a9b1f6d2ef05976d72808b83e5c816c6a13"
+    }
+  ]
+}

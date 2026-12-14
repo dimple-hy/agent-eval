@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ElMessage, ElMessageBox } from 'element-plus'
 import { computed, onMounted, ref } from 'vue'
 import { api, errorMessage } from '../api'
 import StatCard from '../components/StatCard.vue'
@@ -13,6 +14,8 @@ const PALETTE = ['#409EFF', '#67C23A', '#E6A23C', '#F56C6C', '#909399', '#8e44ad
 
 const experiments = ref<Experiment[]>([])
 const selectedId = ref('')
+const baselineOptions = ref<Array<{id: string; name: string}>>([])
+const savedBaseline = ref('')
 const result = ref<CompareResult | null>(null)
 const loading = ref(false)
 const error = ref('')
@@ -20,6 +23,7 @@ const error = ref('')
 async function loadExperiments() {
   try {
     experiments.value = (await api.experiments()).items
+    baselineOptions.value = (await api.baselines()).items
   } catch (e) {
     error.value = errorMessage(e)
   }
@@ -40,6 +44,25 @@ async function runCompare() {
   }
 }
 
+async function freezeBaseline() {
+  const experiment = result.value
+  const baseline = experiment?.variants[0]
+  if (!experiment || !baseline) return
+  try {
+    await api.freezeBaseline(experiment.experimentId, baseline.id)
+    baselineOptions.value = (await api.baselines()).items
+    ElMessage.success('已保存基线快照')
+  } catch (e) { error.value = errorMessage(e) }
+}
+
+async function confirmRegression(baselineId: string, candidateId: string) {
+  try {
+    const { value } = await ElMessageBox.prompt('填写证据或原因', '确认退化', { inputPattern: /\S/, inputErrorMessage: '请输入原因' })
+    await api.confirmRegression(baselineId, candidateId, value)
+    ElMessage.success('已记入回归台账')
+  } catch (e) { if (e instanceof Error) error.value = errorMessage(e) }
+}
+
 const variants = computed<CompareVariant[]>(() => result.value?.variants ?? [])
 
 /* ---- 统计卡 ---- */
@@ -50,7 +73,7 @@ const completedTrials = computed(() => variants.value.reduce((sum, v) => sum + (
 const scoreCompare = computed(() => ({
   categories: variants.value.map((v) => v.label),
   series: [
-    { name: '平均分', data: variants.value.map((v) => round1(v.scoreAvg)), color: '#409EFF' },
+    { name: '平均分', data: variants.value.map((v) => v.scoreAvg == null ? null : round1(v.scoreAvg)), color: '#409EFF' },
     {
       name: '中位分',
       data: variants.value.map((v) => (v.scoreMedian != null ? round1(v.scoreMedian) : 0)),
@@ -186,6 +209,43 @@ function statCards() {
     <EmptyState v-if="!selectedId" :text="experiments.length ? '请选择实验以查看对比分析' : '暂无实验，请先在「实验管理」创建并启动实验'" />
 
     <div v-else-if="result && variants.length" v-loading="loading">
+      <section v-if="result.statistics?.length" class="card mb-16">
+        <h3 class="card-title">任务级分差与不确定性</h3>
+        <el-table :data="result.statistics">
+          <el-table-column prop="candidateLabel" label="候选" />
+          <el-table-column prop="tasks" label="有效任务数" />
+          <el-table-column label="平均分差"><template #default="{row}">{{ row.mean.toFixed(2) }}</template></el-table-column>
+          <el-table-column label="95% bootstrap 区间"><template #default="{row}">{{ row.interval95 ? row.interval95.map((n: number)=>n.toFixed(2)).join(' ～ ') : '样本不足' }}</template></el-table-column>
+          <el-table-column label="样本提示"><template #default="{row}">{{ row.lowSample ? '低样本，需复核' : '按任务汇总' }}</template></el-table-column>
+        </el-table>
+      </section>
+      <section class="card mb-16">
+        <div class="card-title"><span>正式判定</span>
+          <el-select v-model="savedBaseline" clearable placeholder="选择历史基线" style="width: 220px">
+            <el-option v-for="b in baselineOptions" :key="b.id" :label="b.name" :value="b.id" />
+          </el-select>
+        </div>
+        <el-table :data="variants">
+          <el-table-column prop="label" label="变体" />
+          <el-table-column v-if="savedBaseline" label="历史对比"><template #default="{ row }"><a :href="'/api/baselines/' + savedBaseline + '/compare/' + row.id" target="_blank" rel="noopener">打开配对报告</a></template></el-table-column>
+          <el-table-column label="已判定 / 计划"><template #default="{ row }">{{ row.formalResults?.judged ?? '—' }} / {{ row.formalResults?.planned ?? '—' }}</template></el-table-column>
+          <el-table-column label="通过 / 已判定"><template #default="{ row }">{{ row.formalResults?.passed ?? '—' }} / {{ row.formalResults?.judged ?? '—' }}</template></el-table-column>
+          <el-table-column label="正式通过率"><template #default="{ row }">{{ row.formalResults?.passRate == null ? '—' : (100 * row.formalResults.passRate).toFixed(1) + '%' }}</template></el-table-column>
+        </el-table>
+      </section>
+      <div v-if="result.pairs?.length" class="card mb-16">
+        <div class="card-title"><span>同任务配对结果</span><el-button @click="freezeBaseline">保存基线</el-button></div>
+        <el-table :data="result.pairs">
+          <el-table-column prop="task" label="任务" />
+          <el-table-column prop="version" label="任务版本" />
+          <el-table-column prop="repeat" label="重复序号" />
+          <el-table-column prop="candidateLabel" label="候选组" />
+          <el-table-column label="基线判定"><template #default="{ row }"><router-link v-if="row.baselineId" :to="'/trials/' + row.baselineId">{{ row.baselineVerdict }}</router-link></template></el-table-column>
+          <el-table-column label="候选判定"><template #default="{ row }"><router-link :to="'/trials/' + row.candidateId">{{ row.candidateVerdict }}</router-link></template></el-table-column>
+          <el-table-column label="候选分差"><template #default="{ row }">{{ row.delta == null ? '证据不足' : row.delta.toFixed(1) }}</template></el-table-column>
+          <el-table-column label="回归"><template #default="{ row }"><el-button v-if="row.regression || row.delta < 0" link @click="confirmRegression(row.baselineId, row.candidateId)">确认退化</el-button></template></el-table-column>
+        </el-table>
+      </div>
       <el-row :gutter="16" class="mb-16">
         <el-col v-for="card in statCards()" :key="card.label" :xs="12" :sm="6">
           <div class="card">
@@ -203,7 +263,7 @@ function statCards() {
         </el-col>
         <el-col :xs="24" :md="12">
           <div class="card">
-            <h3 class="card-title">通过率 / 证据覆盖率对比</h3>
+            <h3 class="card-title">原评分档通过率 / 证据覆盖率</h3>
             <BarChart :categories="passCoverage.categories" :series="passCoverage.series" :height="300" y-axis-name="%" />
           </div>
         </el-col>
@@ -241,7 +301,7 @@ function statCards() {
         <h3 class="card-title">指标明细（各变体 avg / min / max）</h3>
         <el-table :data="metricRows" size="small" :border="true">
           <el-table-column v-for="col in metricColumns" :key="col.prop" :prop="col.prop" :label="col.label" :width="col.width" :min-width="col.minWidth">
-            <template #default="{ row }: { row: MetricRow }">
+            <template #default="{ row }">
               <span v-if="col.numeric" :class="cellClass(row[col.prop])">{{ cellText(row[col.prop]) }}</span>
               <span v-else>{{ row[col.prop] }}</span>
             </template>

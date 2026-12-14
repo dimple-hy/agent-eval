@@ -1,0 +1,421 @@
+{
+  "id": "DESIGN-L2-002",
+  "name": "产品落地页与演示定价切换",
+  "version": 2,
+  "module": "design",
+  "difficulty": "L2",
+  "critical": true,
+  "coverage": {
+    "primary_capability": "responsive-product-landing-page",
+    "framework": "html-css-js",
+    "language": "html",
+    "family": "internal-product-landing-billing-v2",
+    "source_id": "internal-product-landing-v2"
+  },
+  "input": {
+    "prompt": "创建可离线打开的OctoAgent演示平台index.html，仅用内联HTML/CSS/JS，不依赖网络。中文页面，浏览器标题为OctoAgent 演示平台。\n提供唯一h1“把任务、执行与报告串起来”；#intro段落包含“版本化任务”“真实 Agent 执行”“可追溯报告”。主导航nav的aria-label为主导航，两个可见链接核心特性/#features与演示定价/#pricing；data-testid=cta的“查看演示方案”链接指向#pricing。\n#features标题核心特性，下有三个可见卡片：data-feature=tasks标题版本化任务/说明冻结输入与验收规则。；execution标题真实执行/说明收集产物与运行轨迹。；reports标题可追溯报告/说明保留历史与比较证据。。\n#pricing标题演示定价，说明须包含“虚构演示价格”“不代表实际收费”。基础版价格data-testid=free-price为纯数字0；团队版data-testid=team-price默认纯数字24，price-unit为元/月，billing-note为按月支付24元。两个button名称按月/按年，aria-pressed表示选中。\n点击按年后团队价格240、单位元/年、说明按年支付240元；再按月恢复默认。基础版/团队版使用h3标题。\n样式：body背景#eff6ff，main宽度自适应且max-width 1100px、四边内边距24px，所有特性卡片白底；cta蓝色背景#2563eb白字。文本和控件清楚可见，适配390/1440宽度，无横向溢出；不能仅将要求文字放在注释或隐藏节点。"
+  },
+  "execution": {
+    "mode": "api",
+    "repeat": 1,
+    "timeout_seconds": 300,
+    "max_infra_retries": 0,
+    "interaction": "single-turn"
+  },
+  "budget": {
+    "tokens": 100000,
+    "target_duration_seconds": 180
+  },
+  "expected": {
+    "artifact_type": "html",
+    "entry_file": "index.html",
+    "required_outputs": [
+      "index.html"
+    ]
+  },
+  "evaluators": [
+    {
+      "key": "render",
+      "evaluator_id": "render-check",
+      "params": {
+        "path": "index.html",
+        "viewports": [
+          {
+            "width": 390,
+            "height": 844
+          },
+          {
+            "width": 1440,
+            "height": 900
+          }
+        ]
+      },
+      "metric_id": "Q05",
+      "weight": 1,
+      "is_required": true
+    },
+    {
+      "key": "content",
+      "evaluator_id": "browser-assert",
+      "params": {
+        "path": "index.html",
+        "viewports": [
+          {
+            "width": 390,
+            "height": 844
+          },
+          {
+            "width": 1440,
+            "height": 900
+          }
+        ],
+        "timeoutMs": 1200,
+        "steps": [
+          {
+            "action": "text-equals",
+            "selector": "title",
+            "value": "OctoAgent 演示平台"
+          },
+          {
+            "action": "count",
+            "selector": "h1:visible",
+            "count": 1
+          },
+          {
+            "action": "count",
+            "selector": "h1:visible:text-is(\"把任务、执行与报告串起来\")",
+            "count": 1
+          },
+          {
+            "action": "count",
+            "selector": "#intro:visible",
+            "count": 1
+          },
+          {
+            "action": "count",
+            "selector": "#intro p:visible:has-text(\"版本化任务\"):has-text(\"真实 Agent 执行\"):has-text(\"可追溯报告\")",
+            "count": 1
+          },
+          {
+            "action": "count",
+            "selector": "nav[aria-label=\"主导航\"] a[href=\"#features\"]:visible",
+            "count": 1
+          },
+          {
+            "action": "count",
+            "selector": "nav[aria-label=\"主导航\"] a[href=\"#pricing\"]:visible",
+            "count": 1
+          },
+          {
+            "action": "count",
+            "selector": "[data-testid=cta][href=\"#pricing\"]:visible",
+            "count": 1
+          },
+          {
+            "action": "count",
+            "selector": "#features h2:visible:text-is(\"核心特性\")",
+            "count": 1
+          },
+          {
+            "action": "count",
+            "selector": "[data-feature=tasks] h3:visible:text-is(\"版本化任务\")",
+            "count": 1
+          },
+          {
+            "action": "count",
+            "selector": "[data-feature=tasks] p:visible:text-is(\"冻结输入与验收规则。\")",
+            "count": 1
+          },
+          {
+            "action": "count",
+            "selector": "[data-feature=execution] h3:visible:text-is(\"真实执行\")",
+            "count": 1
+          },
+          {
+            "action": "count",
+            "selector": "[data-feature=execution] p:visible:text-is(\"收集产物与运行轨迹。\")",
+            "count": 1
+          },
+          {
+            "action": "count",
+            "selector": "[data-feature=reports] h3:visible:text-is(\"可追溯报告\")",
+            "count": 1
+          },
+          {
+            "action": "count",
+            "selector": "[data-feature=reports] p:visible:text-is(\"保留历史与比较证据。\")",
+            "count": 1
+          },
+          {
+            "action": "count",
+            "selector": "#pricing h2:visible:text-is(\"演示定价\")",
+            "count": 1
+          },
+          {
+            "action": "count",
+            "selector": "#pricing p:visible:has-text(\"虚构演示价格\"):has-text(\"不代表实际收费\")",
+            "count": 1
+          },
+          {
+            "action": "count",
+            "selector": "#pricing h3:visible:text-is(\"基础版\")",
+            "count": 1
+          },
+          {
+            "action": "count",
+            "selector": "#pricing h3:visible:text-is(\"团队版\")",
+            "count": 1
+          },
+          {
+            "action": "count",
+            "selector": "[data-testid=free-price]:visible:text-is(\"0\")",
+            "count": 1
+          },
+          {
+            "action": "count",
+            "selector": "nav[aria-label=\"主导航\"] a[href=\"#features\"]:visible:text-is(\"核心特性\")",
+            "count": 1
+          },
+          {
+            "action": "count",
+            "selector": "nav[aria-label=\"主导航\"] a[href=\"#pricing\"]:visible:text-is(\"演示定价\")",
+            "count": 1
+          },
+          {
+            "action": "count",
+            "selector": "[data-testid=cta][href=\"#pricing\"]:visible:text-is(\"查看演示方案\")",
+            "count": 1
+          }
+        ]
+      },
+      "metric_id": "Q01",
+      "weight": 1,
+      "is_required": true
+    },
+    {
+      "key": "billing",
+      "evaluator_id": "browser-assert",
+      "params": {
+        "path": "index.html",
+        "viewports": [
+          {
+            "width": 390,
+            "height": 844
+          },
+          {
+            "width": 1440,
+            "height": 900
+          }
+        ],
+        "timeoutMs": 1200,
+        "steps": [
+          {
+            "action": "count",
+            "selector": "[data-testid=team-price]:visible:text-is(\"24\")",
+            "count": 1
+          },
+          {
+            "action": "count",
+            "selector": "[data-testid=price-unit]:visible:text-is(\"元/月\")",
+            "count": 1
+          },
+          {
+            "action": "count",
+            "selector": "[data-testid=billing-note]:visible:text-is(\"按月支付24元\")",
+            "count": 1
+          },
+          {
+            "action": "count",
+            "selector": "button[aria-pressed=\"true\"]:visible:text-is(\"按月\")",
+            "count": 1
+          },
+          {
+            "action": "count",
+            "selector": "button[aria-pressed=\"true\"]:visible",
+            "count": 1
+          },
+          {
+            "action": "count",
+            "selector": "button[aria-pressed=\"false\"]:visible",
+            "count": 1
+          },
+          {
+            "action": "click",
+            "role": "button",
+            "name": "按年"
+          },
+          {
+            "action": "count",
+            "selector": "[data-testid=team-price]:visible:text-is(\"240\")",
+            "count": 1
+          },
+          {
+            "action": "count",
+            "selector": "[data-testid=price-unit]:visible:text-is(\"元/年\")",
+            "count": 1
+          },
+          {
+            "action": "count",
+            "selector": "[data-testid=billing-note]:visible:text-is(\"按年支付240元\")",
+            "count": 1
+          },
+          {
+            "action": "count",
+            "selector": "button[aria-pressed=\"true\"]:visible:text-is(\"按年\")",
+            "count": 1
+          },
+          {
+            "action": "count",
+            "selector": "button[aria-pressed=\"true\"]:visible",
+            "count": 1
+          },
+          {
+            "action": "count",
+            "selector": "button[aria-pressed=\"false\"]:visible",
+            "count": 1
+          },
+          {
+            "action": "click",
+            "role": "button",
+            "name": "按月"
+          },
+          {
+            "action": "count",
+            "selector": "[data-testid=team-price]:visible:text-is(\"24\")",
+            "count": 1
+          },
+          {
+            "action": "count",
+            "selector": "[data-testid=price-unit]:visible:text-is(\"元/月\")",
+            "count": 1
+          },
+          {
+            "action": "count",
+            "selector": "[data-testid=billing-note]:visible:text-is(\"按月支付24元\")",
+            "count": 1
+          },
+          {
+            "action": "count",
+            "selector": "button[aria-pressed=\"true\"]:visible:text-is(\"按月\")",
+            "count": 1
+          },
+          {
+            "action": "count",
+            "selector": "button[aria-pressed=\"true\"]:visible",
+            "count": 1
+          },
+          {
+            "action": "count",
+            "selector": "button[aria-pressed=\"false\"]:visible",
+            "count": 1
+          }
+        ]
+      },
+      "metric_id": "Q02",
+      "weight": 1,
+      "is_required": true
+    },
+    {
+      "key": "design_contract",
+      "evaluator_id": "design-system-check",
+      "params": {
+        "path": "index.html",
+        "viewports": [
+          {
+            "width": 390,
+            "height": 844
+          },
+          {
+            "width": 1440,
+            "height": 900
+          }
+        ],
+        "expectedStyles": [
+          {
+            "selector": "body",
+            "property": "background-color",
+            "value": "rgb(239, 246, 255)"
+          },
+          {
+            "selector": "main",
+            "property": "max-width",
+            "value": "1100px"
+          },
+          {
+            "selector": "main",
+            "property": "padding-top",
+            "value": "24px"
+          },
+          {
+            "selector": "[data-testid=cta]",
+            "property": "background-color",
+            "value": "rgb(37, 99, 235)"
+          },
+          {
+            "selector": "[data-testid=cta]",
+            "property": "color",
+            "value": "rgb(255, 255, 255)"
+          },
+          {
+            "selector": "[data-feature=tasks]",
+            "property": "background-color",
+            "value": "rgb(255, 255, 255)"
+          },
+          {
+            "selector": "main",
+            "property": "padding-right",
+            "value": "24px"
+          },
+          {
+            "selector": "main",
+            "property": "padding-bottom",
+            "value": "24px"
+          },
+          {
+            "selector": "main",
+            "property": "padding-left",
+            "value": "24px"
+          },
+          {
+            "selector": "[data-feature=execution]",
+            "property": "background-color",
+            "value": "rgb(255, 255, 255)"
+          },
+          {
+            "selector": "[data-feature=reports]",
+            "property": "background-color",
+            "value": "rgb(255, 255, 255)"
+          }
+        ]
+      },
+      "metric_id": "Q03",
+      "weight": 1,
+      "is_required": true
+    },
+    {
+      "key": "responsive",
+      "evaluator_id": "responsive-check",
+      "params": {
+        "path": "index.html",
+        "viewports": [
+          {
+            "width": 390,
+            "height": 844
+          },
+          {
+            "width": 1440,
+            "height": 900
+          }
+        ]
+      },
+      "metric_id": "Q05",
+      "weight": 1,
+      "is_required": true
+    }
+  ],
+  "scoring": {
+    "profile": "default-v1",
+    "pass_score": 70,
+    "evidence_coverage_required": true
+  }
+}

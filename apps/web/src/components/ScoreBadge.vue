@@ -3,12 +3,15 @@ import { computed } from 'vue'
 import type { TagType } from '../utils/format'
 
 const props = defineProps<{
+  verdict?: string
   score?: number | null
   pass?: boolean | null
   formal?: boolean | null
 }>()
 
 const main = computed<{ text: string; type: TagType }>(() => {
+  if (props.verdict === 'unverified') return {text: '待核实', type: 'warning'}
+  if (props.verdict === 'failed') return {text: '未通过', type: 'danger'}
   if (props.pass != null) {
     return props.pass
       ? { text: '通过', type: 'success' }

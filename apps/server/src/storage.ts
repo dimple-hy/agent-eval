@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto"
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import type { ArtifactBlob } from "@octoagent-eval/protocol"
@@ -9,10 +10,26 @@ import type { ArtifactBlob } from "@octoagent-eval/protocol"
  *   data/workspaces/<trialId>/       执行工作空间
  */
 export class ArtifactStore {
-  constructor(private readonly dataDir: string) {
+  constructor(private readonly dataDir: string, readonly workspaceRoot: string = join(dataDir,"workspaces")) {
     mkdirSync(join(dataDir, "assets"), { recursive: true })
     mkdirSync(join(dataDir, "artifacts"), { recursive: true })
-    mkdirSync(join(dataDir, "workspaces"), { recursive: true })
+    mkdirSync(workspaceRoot, { recursive: true })
+  }
+
+  saveEvidence(trialId: string, bytes: Uint8Array, mime: string): string {
+    const hash = createHash("sha256").update(bytes).digest("hex")
+    const dir = join(this.dataDir, "evidence", trialId)
+    mkdirSync(dir, {recursive: true})
+    writeFileSync(join(dir, hash), bytes)
+    writeFileSync(join(dir, hash + ".json"), JSON.stringify({mime}))
+    return `/api/trials/${trialId}/evidence/${hash}`
+  }
+
+  readEvidence(trialId: string, hash: string): {bytes: Uint8Array; mime: string} | null {
+    if (!/^[a-zA-Z0-9_-]+$/.test(trialId) || !/^[a-f0-9]{64}$/.test(hash)) return null
+    const file = join(this.dataDir, "evidence", trialId, hash)
+    if (!existsSync(file)) return null
+    return {bytes: readFileSync(file), mime: JSON.parse(readFileSync(file + ".json", "utf8")).mime}
   }
 
   assetPath(sha256: string): string {
@@ -53,6 +70,6 @@ export class ArtifactStore {
   }
 
   workspaceDir(trialId: string): string {
-    return join(this.dataDir, "workspaces", trialId)
+    return join(this.workspaceRoot, trialId)
   }
 }

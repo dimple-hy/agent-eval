@@ -34,6 +34,7 @@ const TYPE_META: Record<string, TraceMeta> = {
   'tool.start': { label: '工具开始', icon: Tools, color: '#E6A23C' },
   'tool.end': { label: '工具结束', icon: Finished, color: '#67C23A' },
   'artifact.created': { label: '产物创建', icon: Document, color: '#F56C6C' },
+  'artifact.checkpoint': { label: '轮次产物归档', icon: Document, color: '#8B5CF6' },
   'context.compact': { label: '上下文压缩', icon: Fold, color: '#909399' },
   error: { label: '错误', icon: CircleCloseFilled, color: '#F56C6C' },
   retry: { label: '重试', icon: RefreshLeft, color: '#E6A23C' },

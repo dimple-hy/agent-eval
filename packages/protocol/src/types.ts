@@ -26,6 +26,8 @@ export interface TaskExecution {
   maxInfraRetries: number
   interaction: InteractionStrategy
   script?: TaskScriptStep[]
+  /** Exact declared output paths captured by the worker before each scripted follow-up. */
+  checkpointPaths?: string[]
 }
 
 export interface TaskBudget {
@@ -63,6 +65,15 @@ export interface TaskScoring {
   evidenceCoverageRequired: boolean
 }
 
+/** Author-declared coverage, not an observed Agent configuration or a rights approval. */
+export interface TaskCoverage {
+  primaryCapability: string
+  framework: string
+  language: string
+  family: string
+  sourceId: string
+}
+
 export interface TaskVersion {
   id: string
   version: number
@@ -70,6 +81,7 @@ export interface TaskVersion {
   module: Module
   difficulty: Difficulty
   critical: boolean
+  coverage?: TaskCoverage
   prompt: string
   attachments: TaskAsset[]
   execution: TaskExecution
@@ -134,6 +146,11 @@ export interface AgentConfig {
  * ------------------------------------------------------------------ */
 
 export interface ExperimentBudget {
+  /** Explicitly disable the per-trial task Token cap; aggregate limits still apply. */
+  unlimitedTokens?: boolean
+  totalTokens?: number
+  totalDurationSeconds?: number
+  tokenCostPerMillion?: number
   tokens?: number
   maxCost?: number
   maxDurationSeconds?: number
@@ -157,9 +174,11 @@ export interface ExperimentVariant {
 }
 
 export interface Experiment {
+  mode?: "debug" | "formal"
   id: string
   name: string
   type: ExperimentType
+  taskVersions?: Record<string, number>
   taskVersionIds: string[]
   repeatCount: number
   budget: ExperimentBudget
@@ -179,6 +198,7 @@ export interface Trial {
   taskVersionId: string
   taskVersion: number
   status: TrialStatus
+  repeatIndex?: number
   attempt: number
   startedAt?: number
   finishedAt?: number

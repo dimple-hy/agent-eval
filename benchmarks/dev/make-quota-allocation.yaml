@@ -1,0 +1,57 @@
+{
+  "id": "MAKE-QUOTA-001",
+  "name": "按权重最大余数分配整数配额",
+  "version": 1,
+  "module": "make",
+  "difficulty": "L3",
+  "critical": true,
+  "coverage": {
+    "primary_capability": "largest-remainder-allocation",
+    "framework": "none",
+    "language": "json",
+    "family": "internal-quota-allocation-v1",
+    "source_id": "internal-quota-allocation-v1"
+  },
+  "input": {
+    "prompt": "根据assets/quota-allocation-v1.json交付analysis/result.json。\n每个案例独立分配totalSlots个不可拆分配额。totalWeight为所有teams权重之和（保证大于0），零权重团队也必须输出。\n对每团队，用整数精确计算numerator=totalSlots*weight，baseSlots为numerator/totalWeight向下取整，remainderNumerator为该除法余数。中间乘法可能超过JavaScript安全整数，不能用浮点近似余数。\n先分配baseSlots；剩余totalSlots-sum(baseSlots)个配额按remainderNumerator降序每团队最多再分1个，余数相同按团队id Unicode升序打破平局，与输入顺序无关。不得分别四舍五入，也不得向零权重团队额外分配。\n每案例输出id,totalWeight,teams；teams按id升序，字段恰好id,baseSlots,remainderNumerator,allocatedSlots（最终分配）。records按案例id升序。summary的caseCount为案例数、totalRequestedSlots为所有totalSlots之和、totalAllocatedSlots为所有团队最终配额之和，二者必须相等。\n格式为{\"records\":[{\"id\":\"案例ID\",\"totalWeight\":0,\"teams\":[{\"id\":\"团队ID\",\"baseSlots\":0,\"remainderNumerator\":0,\"allocatedSlots\":0}]}],\"summary\":{\"caseCount\":0,\"totalRequestedSlots\":0,\"totalAllocatedSlots\":0}}。\n所有最终数值用JSON整数，不用字符串；全部字段与顺序须遵循上述契约，不增加其他字段。",
+    "attachments": [
+      "assets/quota-allocation-v1.json"
+    ]
+  },
+  "execution": {
+    "mode": "api",
+    "repeat": 1,
+    "timeout_seconds": 180,
+    "max_infra_retries": 0,
+    "interaction": "single-turn"
+  },
+  "budget": {
+    "tokens": 100000,
+    "target_duration_seconds": 180
+  },
+  "expected": {
+    "artifact_type": "json",
+    "entry_file": "analysis/result.json",
+    "required_outputs": [
+      "analysis/result.json"
+    ]
+  },
+  "evaluators": [
+    {
+      "key": "quota",
+      "evaluator_id": "quota-allocation-check",
+      "params": {
+        "path": "analysis/result.json",
+        "reference": "assets/quota-allocation-v1.json"
+      },
+      "weight": 1,
+      "is_required": true,
+      "metric_id": "Q02"
+    }
+  ],
+  "scoring": {
+    "profile": "default-v1",
+    "pass_score": 70,
+    "evidence_coverage_required": true
+  }
+}

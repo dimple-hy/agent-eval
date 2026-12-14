@@ -1,0 +1,163 @@
+{
+  "id": "MW-FLIGHT-001",
+  "name": "航班查询与最优方案切换",
+  "version": 1,
+  "module": "studio",
+  "difficulty": "L3",
+  "input": {
+    "prompt": "创建离线模拟航班查询原型index.html，明确虚构演示，不提供真实交易。出发地/目的地select分别有SH上海、BJ北京，初始SH→BJ；唯一input[type=date]名称为出发日期，初始空。查询航班按钮只接受SH→BJ及2027-03-02，其他输入在role=alert显示请选择上海至北京及2027-03-02。正确查询后隐藏data-testid=search-panel并显示result-panel，其中3个data-testid=flight分别为F101(420元/150分钟)、F102(500元/120分钟)、F103(460元/180分钟)。名称排序方式的select有price最低价格（初始）与duration最短时长，实时排序并在data-testid=recommended显示最优航班ID。每项按钮名预订 Fxxx，点击在role=alert显示预订成功：Fxxx。返回查询按钮恢复搜索并保留原选择与日期。 页面需中文标题和清楚可见的标签、控件与反馈，适配390/1440宽度且无水平溢出；仅交付内联样式/脚本的index.html，不依赖网络。"
+  },
+  "execution": {
+    "mode": "api",
+    "interaction": "single-turn",
+    "timeout_seconds": 300,
+    "max_infra_retries": 0
+  },
+  "budget": {
+    "tokens": 60000,
+    "target_duration_seconds": 180
+  },
+  "expected": {
+    "entry_file": "index.html",
+    "required_outputs": [
+      "index.html"
+    ]
+  },
+  "evaluators": [
+    {
+      "key": "render",
+      "evaluator_id": "render-check",
+      "metric_id": "Q05",
+      "is_required": true,
+      "params": {
+        "path": "index.html"
+      }
+    },
+    {
+      "key": "interaction",
+      "evaluator_id": "browser-assert",
+      "metric_id": "Q02",
+      "is_required": true,
+      "params": {
+        "path": "index.html",
+        "steps": [
+          {
+            "action": "click",
+            "role": "button",
+            "name": "查询航班"
+          },
+          {
+            "action": "count",
+            "selector": "[role=alert]:visible:text-is(\"请选择上海至北京及2027-03-02\")",
+            "count": 1
+          },
+          {
+            "action": "fill",
+            "selector": "input[type=date]",
+            "value": "2027-03-02"
+          },
+          {
+            "action": "select",
+            "role": "combobox",
+            "name": "目的地",
+            "value": "SH"
+          },
+          {
+            "action": "click",
+            "role": "button",
+            "name": "查询航班"
+          },
+          {
+            "action": "count",
+            "selector": "[role=alert]:visible:text-is(\"请选择上海至北京及2027-03-02\")",
+            "count": 1
+          },
+          {
+            "action": "select",
+            "role": "combobox",
+            "name": "目的地",
+            "value": "BJ"
+          },
+          {
+            "action": "click",
+            "role": "button",
+            "name": "查询航班"
+          },
+          {
+            "action": "hidden",
+            "selector": "[data-testid=search-panel]"
+          },
+          {
+            "action": "count",
+            "selector": "[data-testid=flight]:visible",
+            "count": 3
+          },
+          {
+            "action": "count",
+            "selector": "[data-testid=recommended]:visible:text-is(\"F101\")",
+            "count": 1
+          },
+          {
+            "action": "select",
+            "role": "combobox",
+            "name": "排序方式",
+            "value": "duration"
+          },
+          {
+            "action": "count",
+            "selector": "[data-testid=recommended]:visible:text-is(\"F102\")",
+            "count": 1
+          },
+          {
+            "action": "click",
+            "role": "button",
+            "name": "预订 F102"
+          },
+          {
+            "action": "count",
+            "selector": "[role=alert]:visible:text-is(\"预订成功：F102\")",
+            "count": 1
+          },
+          {
+            "action": "click",
+            "role": "button",
+            "name": "返回查询"
+          },
+          {
+            "action": "visible",
+            "selector": "[data-testid=search-panel]"
+          },
+          {
+            "action": "value",
+            "selector": "input[type=date]",
+            "value": "2027-03-02"
+          }
+        ]
+      }
+    },
+    {
+      "key": "responsive",
+      "evaluator_id": "responsive-check",
+      "metric_id": "Q03",
+      "is_required": true,
+      "params": {
+        "path": "index.html",
+        "viewports": [
+          {
+            "width": 1440,
+            "height": 900
+          },
+          {
+            "width": 390,
+            "height": 844
+          }
+        ]
+      }
+    }
+  ],
+  "scoring": {
+    "profile": "default-v1",
+    "pass_score": 75,
+    "evidence_coverage_required": true
+  }
+}

@@ -1,3 +1,6 @@
+import { latestReport } from "./reports"
+import { pairedStatistics } from "./reports"
+import { compareTrials, type Judgment } from "./paired"
 import { Router } from "express"
 import {
   ADAPTER_TYPES,
@@ -60,13 +63,25 @@ export function createMetaRouter(ctx: ApiContext): Router {
       res.status(404).json({ error: { code: "not_found", message: `实验不存在: ${id}` } })
       return
     }
-    const profile = db.resolveProfile(exp.scoringProfileId)
-    const trials = db.listTrials({ experimentId: exp.id })
+    const profile = db.experimentProfile(exp)
+    const trials = db.listTrials({ experimentId: exp.id, limit: -1 })
+    const rows = db.db.query(`SELECT r.trial_id AS id,
+      json_extract(r.report_json, '$.verdict') AS verdict,
+      json_extract(r.report_json, '$.policyHash') AS policyHash,
+      json_extract(r.report_json, '$.score') AS score,
+      json_extract(r.report_json, '$.formal') AS formal
+      FROM evaluation_runs r JOIN trials t ON t.id = r.trial_id
+      WHERE t.experiment_id = ? AND r.rowid = (SELECT MAX(last.rowid) FROM evaluation_runs last WHERE last.trial_id = t.id)`).all(exp.id) as Array<Judgment & {id: string}>
+    const judgments = new Map<string, Judgment>(rows.map(row => [row.id, row]))
+    const pairs = compareTrials(exp, trials, judgments)
     const scoredTrials = trials
       .map((t) => ({ trial: t, scores: db.getScoresForTrial(t.id) }))
       .filter((x) => x.scores.length > 0)
 
     const variants = exp.variants.map((v) => {
+      const planned = trials.filter(t => t.variantId === v.id)
+      const judged = planned.map(t => judgments.get(t.id)).filter((j): j is Judgment => !!j && j.verdict !== "unverified")
+      const passed = judged.filter(j => j.verdict === "passed").length
       const vScored = scoredTrials.filter((s) => s.trial.variantId === v.id)
       const trialSummaries = vScored.map((s) =>
         summarizeScores(s.trial.id, s.scores, profile, {
@@ -110,14 +125,14 @@ export function createMetaRouter(ctx: ApiContext): Router {
           : { avg: 0, weight: dimensionWeight(d), count: 0 }
       }
 
-      const scores = trialSummaries.map((s) => s.score)
+      const scores = planned.map(t => judgments.get(t.id)).filter((j): j is Judgment => !!j && j.formal && j.score !== null).map(j => j.score!)
       const sorted = [...scores].sort((a, b) => a - b)
-      const scoreAvg = scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : 0
+      const scoreAvg = scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : null
       const scoreMedian = sorted.length
         ? sorted.length % 2
           ? sorted[(sorted.length - 1) / 2]!
           : (sorted[sorted.length / 2 - 1]! + sorted[sorted.length / 2]!) / 2
-        : 0
+        : null
       const distribution = Array.from({ length: 10 }, () => 0)
       for (const s of scores) {
         const bin = Math.min(9, Math.floor(s / 10))
@@ -126,14 +141,15 @@ export function createMetaRouter(ctx: ApiContext): Router {
 
       return {
         id: v.id,
+        formalResults: {planned: planned.length, judged: judged.length, passed, passRate: judged.length ? passed / judged.length : null},
         label: v.label,
         agentConfigName: (v.agentConfigSnapshot as { name?: string }).name ?? v.agentConfigId,
-        trials: vScored.length,
+        trials: trials.filter(t => t.variantId === v.id).length,
         completed: vScored.filter((s) => TERMINAL_HAS(s.trial.status) && s.trial.evaluatedAt !== undefined).length,
-        passCount: trialSummaries.filter((s) => s.pass).length,
-        passRate: trialSummaries.length ? trialSummaries.filter((s) => s.pass).length / trialSummaries.length : 0,
-        coverageRate: trialSummaries.length
-          ? trialSummaries.reduce((a, s) => a + s.coverageRate, 0) / trialSummaries.length
+        passCount: passed,
+        passRate: judged.length ? passed / judged.length : 0,
+        coverageRate: planned.length
+          ? planned.reduce((sum,t) => sum + (latestReport(db,t.id)?.coverage ?? 0),0) / planned.length
           : 0,
         scoreAvg,
         scoreMedian,
@@ -146,6 +162,8 @@ export function createMetaRouter(ctx: ApiContext): Router {
     res.json({
       experimentId: exp.id,
       experimentName: exp.name,
+      pairs,
+      statistics: pairedStatistics(pairs),
       profileId: profile.id,
       passScore: exp.passScore,
       evidenceCoverageRequired: exp.evidenceCoverageRequired,
@@ -172,7 +190,7 @@ export async function computeSelfcheck(ctx: ApiContext): Promise<{
   evaluatedTrials: number
 }> {
   const { db } = ctx
-  const trials = db.listTrials({})
+  const trials = db.listTrials({limit: -1})
   const evaluated = trials.filter((t) => t.evaluatedAt !== undefined)
   let checked = 0
   let consistent = 0
@@ -184,7 +202,7 @@ export async function computeSelfcheck(ctx: ApiContext): Promise<{
     if (!exp || !task) continue
     const stored = db.getScoresForTrial(t.id)
     if (stored.length === 0) continue
-    const profile = db.resolveProfile(exp.scoringProfileId)
+    const profile = db.experimentProfile(exp)
     const obs = db.getObservationsForTrial(t.id)
     const skippedMetrics = stored.filter((s) => s.coverageState === "skipped").map((s) => s.metricId)
     const recomputed = computeTrialScore(t.id, obs, profile, {

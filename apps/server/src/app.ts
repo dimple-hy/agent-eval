@@ -1,3 +1,7 @@
+import { createOperationsRouter } from "./operations"
+import { createDiagnosticsRouter } from "./diagnostics"
+import { createInsightsRouter } from "./insights"
+import { createBenchmarkRouter } from "./routes-benchmarks"
 import { existsSync } from "node:fs"
 import { join } from "node:path"
 import express, { type Express, type NextFunction, type Request, type Response } from "express"
@@ -10,8 +14,12 @@ export function createApp(ctx: ApiContext): Express {
   app.disable("x-powered-by")
   app.use(express.json({ limit: "20mb" }))
 
+  app.use("/api", createBenchmarkRouter(ctx))
   app.use("/api", createApiRouter(ctx))
   app.use("/api", createMetaRouter(ctx))
+  app.use("/api", createOperationsRouter(ctx))
+  app.use("/api", createDiagnosticsRouter(ctx))
+  app.use("/api", createInsightsRouter(ctx))
 
   // 若前端已构建(apps/web/dist),同端口托管 UI + SPA 回退,实现单端口访问
   const distDir = join(ctx.config.repoRoot, "apps", "web", "dist")
@@ -41,7 +49,8 @@ export function createApp(ctx: ApiContext): Express {
     const message = err instanceof Error ? err.message : String(err)
     // eslint-disable-next-line no-console
     console.error("[server] unhandled error:", message)
-    res.status(500).json({ error: { code: "internal", message } })
+    const status = typeof err === "object" && err !== null && "name" in err && err.name === "ZodError" ? 400 : 500
+    res.status(status).json({ error: { code: status === 400 ? "bad_request" : "internal", message } })
   })
 
   return app

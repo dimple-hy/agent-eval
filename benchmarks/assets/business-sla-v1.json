@@ -1,0 +1,52 @@
+{
+  "workingWeekdays": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "workStartMinute": 540,
+  "workEndMinute": 1020,
+  "holidays": [
+    "2026-12-25",
+    "2027-01-01"
+  ],
+  "records": [
+    {
+      "id": "SLA-E",
+      "start": "2026-12-31T16:00:00Z",
+      "slaMinutes": 120
+    },
+    {
+      "id": "SLA-C",
+      "start": "2026-12-28T08:00:00Z",
+      "slaMinutes": 480
+    },
+    {
+      "id": "SLA-G",
+      "start": "2026-12-28T12:15:00Z",
+      "slaMinutes": 45
+    },
+    {
+      "id": "SLA-F",
+      "start": "2026-12-25T10:00:00Z",
+      "slaMinutes": 0
+    },
+    {
+      "id": "SLA-B",
+      "start": "2026-12-26T10:00:00Z",
+      "slaMinutes": 30
+    },
+    {
+      "id": "SLA-A",
+      "start": "2026-12-24T16:30:00Z",
+      "slaMinutes": 60
+    },
+    {
+      "id": "SLA-D",
+      "start": "2026-12-28T17:00:00Z",
+      "slaMinutes": 1
+    }
+  ]
+}

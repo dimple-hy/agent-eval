@@ -33,7 +33,7 @@ async function load() {
   loading.value = true
   error.value = ''
   try {
-    await Promise.allSettled([
+    await Promise.all([
       metaStore.load(),
       api.tasks().then((r) => {
         tasks.value = r.items
@@ -60,25 +60,23 @@ const backendDown = computed(
   () => !loading.value && !error.value && tasks.value.length === 0 && experiments.value.length === 0 && !metaStore.meta,
 )
 
-function avgRate(fn: (e: Experiment) => number | null | undefined): number {
-  const rates = experiments.value
-    .map((e) => fn(e))
-    .filter((r): r is number => r != null && Number.isFinite(r))
-    .map((r) => pctNumber(r))
-  if (!rates.length) return 0
-  return Math.round((rates.reduce((a, b) => a + b, 0) / rates.length) * 10) / 10
-}
-
-const overallPassRate = computed(() => avgRate((e) => e.summary?.passRate ?? null))
-const overallCoverage = computed(() => avgRate((e) => e.summary?.coverageRate ?? null))
+const includeDebug=ref(false)
+const statisticalExperiments=computed(()=>experiments.value.filter(e=>includeDebug.value || e.mode==='formal'))
+const judgedCount=computed(()=>statisticalExperiments.value.reduce((sum,e)=>sum+(e.summary?.judgedCount ?? 0),0))
+const plannedCount=computed(()=>statisticalExperiments.value.reduce((sum,e)=>sum+(e.summary?.trialCount ?? 0),0))
+const overallPassRate=computed(()=>judgedCount.value ? (100*statisticalExperiments.value.reduce((sum,e)=>sum+(e.summary?.passCount ?? 0),0)/judgedCount.value).toFixed(1) : '—')
+const overallCoverage=computed(()=>{
+  const measured=statisticalExperiments.value.reduce((sum,e)=>sum+(e.summary?.scoredCount ?? 0),0)
+  return measured ? (100*statisticalExperiments.value.reduce((sum,e)=>sum+(e.summary?.coverageRate ?? 0)*(e.summary?.scoredCount ?? 0),0)/measured).toFixed(1) : '—'
+})
 
 const statCards = computed(() => [
   { label: '任务数', value: tasks.value.length, icon: Files, color: '#409EFF' },
   { label: 'Agent 数', value: agentsCount.value, icon: DataAnalysis, color: '#67C23A' },
   { label: '实验数', value: experiments.value.length, icon: Aim, color: '#E6A23C' },
   { label: 'Trial 数', value: trialsTotal.value, icon: VideoPlay, color: '#F56C6C' },
-  { label: '整体通过率', value: overallPassRate.value, unit: '%', icon: CircleCheck, color: '#67C23A' },
-  { label: '平均证据覆盖率', value: overallCoverage.value, unit: '%', icon: Picture, color: '#409EFF' },
+  { label: '所选范围通过率', value: overallPassRate.value, unit: '%', icon: CircleCheck, color: '#67C23A' },
+  { label: '已评价证据覆盖率', value: overallCoverage.value, unit: '%', icon: Picture, color: '#409EFF' },
 ])
 
 const moduleDist = computed(() => {
@@ -123,6 +121,7 @@ const selfcheck = computed(() => metaStore.selfcheck)
       class="mb-16"
     />
 
+    <div class="card mb-16"><el-switch v-model="includeDebug" active-text="包含调试实验" /><p>通过率与证据覆盖默认仅统计正式实验；其余数量卡展示全部数据。所选范围已判定 {{ judgedCount }} / {{ plannedCount }} 次执行；待核实结果不计入通过率分母。不同任务与评分口径的汇总仅供总览。</p></div>
     <el-row :gutter="16" class="mb-16">
       <el-col v-for="card in statCards" :key="card.label" :xs="12" :sm="8" :md="4">
         <div class="card">
@@ -165,18 +164,18 @@ const selfcheck = computed(() => metaStore.selfcheck)
           <el-table v-if="recentExperiments.length" :data="recentExperiments" size="default" @row-click="(row: Experiment) => router.push(`/experiments/${row.id}`)">
             <el-table-column prop="name" label="名称" min-width="180" show-overflow-tooltip />
             <el-table-column label="状态" width="90">
-              <template #default="{ row }: { row: Experiment }">
+              <template #default="{ row }">
                 <el-tag :type="experimentStatusMeta(row.status).type" size="small">{{ experimentStatusMeta(row.status).label }}</el-tag>
               </template>
             </el-table-column>
             <el-table-column label="通过率" width="90">
-              <template #default="{ row }: { row: Experiment }">{{ pctNumber(row.summary?.passRate).toFixed(1) }}%</template>
+              <template #default="{ row }">{{ pctNumber(row.summary?.passRate).toFixed(1) }}%</template>
             </el-table-column>
             <el-table-column label="平均分" width="80">
-              <template #default="{ row }: { row: Experiment }">{{ row.summary?.scoreAvg?.toFixed(1) ?? '—' }}</template>
+              <template #default="{ row }">{{ row.summary?.scoreAvg?.toFixed(1) ?? '—' }}</template>
             </el-table-column>
             <el-table-column label="创建时间" width="170">
-              <template #default="{ row }: { row: Experiment }">{{ fmtTs(row.createdAt) }}</template>
+              <template #default="{ row }">{{ fmtTs(row.createdAt) }}</template>
             </el-table-column>
           </el-table>
           <EmptyState v-else text="暂无实验" compact />

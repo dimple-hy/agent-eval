@@ -1,0 +1,57 @@
+{
+  "id": "INSIGHT-PRORATE-001",
+  "name": "订阅周期按天补差与退费",
+  "version": 1,
+  "module": "insight",
+  "difficulty": "L3",
+  "critical": true,
+  "coverage": {
+    "primary_capability": "calendar-day-proration",
+    "framework": "none",
+    "language": "json",
+    "family": "internal-subscription-proration-v1",
+    "source_id": "internal-subscription-proration-v1"
+  },
+  "input": {
+    "prompt": "根据assets/subscription-proration-v1.json交付analysis/result.json。\n本题使用合成订阅政策，不代表任何真实服务收费规则。每条记录是独立变更，不能将不同记录串成连续变更。\ncycleStart包含、cycleEnd不包含，按UTC日历天计算cycleDays；remainingDays=cycleEnd-effectiveDate，effectiveDate可等于周期末日，此时剩余0天。闰年按实际日历，不一律按30天或365天。\nunusedCreditCents=oldUnitPriceCents*quantity*remainingDays/cycleDays，newChargeCents用newUnitPriceCents同式计算；两个分量分别四舍五入到整数分，恰好半分向上，再用newChargeCents-unusedCreditCents得到可负的netCents。不得先将净额四舍五入。无额外税费。\n按id升序输出每条记录，字段恰好为id,cycleDays,remainingDays,unusedCreditCents,newChargeCents,netCents。summary包含recordCount,totalUnusedCreditCents,totalNewChargeCents,totalNetCents（分别求和），collectNowCents为正net之和、refundNowCents为负net绝对值之和。\n输出对象格式为{\"records\":[{\"id\":\"原ID\",\"cycleDays\":0,\"remainingDays\":0,\"unusedCreditCents\":0,\"newChargeCents\":0,\"netCents\":0}],\"summary\":{\"recordCount\":0,\"totalUnusedCreditCents\":0,\"totalNewChargeCents\":0,\"totalNetCents\":0,\"collectNowCents\":0,\"refundNowCents\":0}}。\n所有最终数值用JSON整数，不用字符串；全部字段与顺序须遵循上述契约，不增加其他字段。",
+    "attachments": [
+      "assets/subscription-proration-v1.json"
+    ]
+  },
+  "execution": {
+    "mode": "api",
+    "repeat": 1,
+    "timeout_seconds": 180,
+    "max_infra_retries": 0,
+    "interaction": "single-turn"
+  },
+  "budget": {
+    "tokens": 100000,
+    "target_duration_seconds": 180
+  },
+  "expected": {
+    "artifact_type": "json",
+    "entry_file": "analysis/result.json",
+    "required_outputs": [
+      "analysis/result.json"
+    ]
+  },
+  "evaluators": [
+    {
+      "key": "proration",
+      "evaluator_id": "subscription-proration-check",
+      "params": {
+        "path": "analysis/result.json",
+        "reference": "assets/subscription-proration-v1.json"
+      },
+      "weight": 1,
+      "is_required": true,
+      "metric_id": "Q02"
+    }
+  ],
+  "scoring": {
+    "profile": "default-v1",
+    "pass_score": 70,
+    "evidence_coverage_required": true
+  }
+}

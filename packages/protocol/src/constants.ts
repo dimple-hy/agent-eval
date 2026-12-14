@@ -44,6 +44,8 @@ export const TRACE_TYPES = [
   "tool.start",
   "tool.end",
   "artifact.created",
+  "artifact.checkpoint",
+  "config.readback",
   "context.compact",
   "error",
   "retry",
@@ -51,13 +53,37 @@ export const TRACE_TYPES = [
 ] as const
 export type TraceType = (typeof TRACE_TYPES)[number]
 
+export const REVIEWER_TYPES = ["human", "ai", "unspecified"] as const
+export type ReviewerType = (typeof REVIEWER_TYPES)[number]
+
 export const EVALUATOR_IDS = [
   "file-check",
   "json-assert",
+  "json-records-match",
+  "token-cleaning-check",
+  "invoice-reconciliation-check",
+  "inventory-replenishment-check",
+  "timesheet-union-check",
+  "dependency-schedule-check",
+  "team-token-summary-check",
+  "subscription-proration-check",
+  "tiered-billing-check",
+  "quota-allocation-check",
+  "business-sla-check",
+  "release-change-check",
+  "runtime-config-check",
+  "css-variable-check",
   "text-assert",
   "artifact-manifest",
   "trace-metric",
   "vlm-judge",
+  "render-check",
+  "browser-assert",
+  "responsive-check",
+  "accessibility-check",
+  "design-system-check",
+  "screenshot-judge",
+  "visual-compare",
 ] as const
 
 export const CONFIG_CHECK_STATES = ["ok", "config-mismatch", "config-unverified"] as const

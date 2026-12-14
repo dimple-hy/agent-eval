@@ -1,0 +1,144 @@
+{
+  "id": "UI-ACCORDION-001",
+  "name": "折叠信息面板",
+  "version": 3,
+  "module": "design",
+  "difficulty": "L2",
+  "input": {
+    "prompt": "创建常见问题折叠面板，按钮名为如何导出。初始对应 data-testid=answer 隐藏，点击展开显示点击导出按钮保存文件，再次点击收起。 交付可离线打开的 index.html，使用内联样式与脚本，采用清晰的蓝白配色，适配移动端。 视觉契约：body 背景 #eff6ff；唯一 main 容器背景 #ffffff，顶部实线边框 3px、颜色 #2563eb。使用清晰的标签和蓝色主按钮；在 390px 与 1440px 宽度下无水平溢出。"
+  },
+  "execution": {
+    "mode": "api",
+    "interaction": "single-turn",
+    "timeout_seconds": 300,
+    "max_infra_retries": 1
+  },
+  "budget": {
+    "tokens": 50000,
+    "target_duration_seconds": 180
+  },
+  "expected": {
+    "entry_file": "index.html",
+    "required_outputs": [
+      "index.html"
+    ]
+  },
+  "evaluators": [
+    {
+      "key": "render",
+      "evaluator_id": "render-check",
+      "metric_id": "Q05",
+      "is_required": true,
+      "params": {
+        "path": "index.html"
+      }
+    },
+    {
+      "key": "interaction",
+      "evaluator_id": "browser-assert",
+      "metric_id": "Q02",
+      "is_required": true,
+      "params": {
+        "path": "index.html",
+        "steps": [
+          {
+            "action": "hidden",
+            "selector": "[data-testid=\"answer\"]"
+          },
+          {
+            "action": "click",
+            "role": "button",
+            "name": "如何导出"
+          },
+          {
+            "action": "visible",
+            "selector": "[data-testid=\"answer\"]"
+          },
+          {
+            "action": "text",
+            "selector": "[data-testid=\"answer\"]",
+            "value": "点击导出按钮保存文件"
+          },
+          {
+            "action": "click",
+            "role": "button",
+            "name": "如何导出"
+          },
+          {
+            "action": "hidden",
+            "selector": "[data-testid=\"answer\"]"
+          }
+        ]
+      }
+    },
+    {
+      "key": "responsive",
+      "evaluator_id": "responsive-check",
+      "metric_id": "Q03",
+      "params": {
+        "path": "index.html",
+        "viewports": [
+          {
+            "width": 1440,
+            "height": 900
+          },
+          {
+            "width": 390,
+            "height": 844
+          }
+        ]
+      }
+    },
+    {
+      "key": "theme",
+      "evaluator_id": "design-system-check",
+      "metric_id": "Q01",
+      "is_required": true,
+      "params": {
+        "path": "index.html",
+        "viewports": [
+          {
+            "width": 1440,
+            "height": 900
+          },
+          {
+            "width": 390,
+            "height": 844
+          }
+        ],
+        "expectedStyles": [
+          {
+            "selector": "body",
+            "property": "background-color",
+            "value": "rgb(239, 246, 255)"
+          },
+          {
+            "selector": "main",
+            "property": "background-color",
+            "value": "rgb(255, 255, 255)"
+          },
+          {
+            "selector": "main",
+            "property": "border-top-color",
+            "value": "rgb(37, 99, 235)"
+          },
+          {
+            "selector": "main",
+            "property": "border-top-width",
+            "value": "3px"
+          },
+          {
+            "selector": "main",
+            "property": "border-top-style",
+            "value": "solid"
+          }
+        ]
+      }
+    }
+  ],
+  "scoring": {
+    "profile": "design-v1",
+    "pass_score": 70,
+    "evidence_coverage_required": true
+  }
+}

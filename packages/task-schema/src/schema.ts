@@ -7,6 +7,7 @@ import {
   EXECUTION_MODES,
   INTERACTION_STRATEGIES,
   MODULES,
+  checkpointExecutionIssue,
 } from "@octoagent-eval/protocol"
 
 /** YAML 原始形状(与 §6 任务 YAML 对齐,字段 snake_case) */
@@ -17,6 +18,13 @@ export const TaskYamlSchema = z.object({
   module: z.enum(MODULES),
   difficulty: z.enum(DIFFICULTIES),
   critical: z.boolean().default(false),
+  coverage: z.object({
+    primary_capability: z.string().trim().min(1),
+    framework: z.string().trim().min(1),
+    language: z.string().trim().min(1),
+    family: z.string().trim().min(1),
+    source_id: z.string().trim().min(1),
+  }).strict().optional(),
 
   input: z.object({
     prompt: z.string().min(1),
@@ -30,6 +38,7 @@ export const TaskYamlSchema = z.object({
       timeout_seconds: z.number().positive().default(900),
       max_infra_retries: z.number().int().min(0).default(1),
       interaction: z.enum(INTERACTION_STRATEGIES).default("scripted"),
+      checkpoint_paths: z.array(z.string()).optional(),
       script: z
         .array(z.object({ when: z.enum(["agent_asks", "after"]), reply: z.string() }))
         .optional(),
@@ -70,6 +79,9 @@ export const TaskYamlSchema = z.object({
       evidence_coverage_required: z.boolean().default(true),
     })
     .default({}),
+}).superRefine((task,ctx)=>{
+  const issue=checkpointExecutionIssue({checkpointPaths:task.execution.checkpoint_paths,interaction:task.execution.interaction,script:task.execution.script},{requiredOutputs:task.expected.required_outputs,entryFile:task.expected.entry_file})
+  if(issue)ctx.addIssue({code:z.ZodIssueCode.custom,path:['execution','checkpoint_paths'],message:issue})
 })
 
 export type TaskYaml = z.infer<typeof TaskYamlSchema>
@@ -103,6 +115,7 @@ export function parseTaskYaml(text: string): ParseResult {
     module: y.module,
     difficulty: y.difficulty,
     critical: y.critical,
+    ...(y.coverage ? {coverage: {primaryCapability:y.coverage.primary_capability,framework:y.coverage.framework,language:y.coverage.language,family:y.coverage.family,sourceId:y.coverage.source_id}} : {}),
     prompt: y.input.prompt,
     attachments: [], // 由 loader 填充(带 sha256/size)
     execution: {
@@ -112,6 +125,7 @@ export function parseTaskYaml(text: string): ParseResult {
       maxInfraRetries: y.execution.max_infra_retries,
       interaction: y.execution.interaction,
       script: y.execution.script,
+      ...(y.execution.checkpoint_paths?{checkpointPaths:y.execution.checkpoint_paths}:{}),
     },
     budget: {
       tokens: y.budget.tokens,
@@ -154,6 +168,7 @@ export function serializeTaskYaml(task: TaskVersion): string {
     module: task.module,
     difficulty: task.difficulty,
     critical: task.critical,
+    coverage: task.coverage ? {primary_capability:task.coverage.primaryCapability,framework:task.coverage.framework,language:task.coverage.language,family:task.coverage.family,source_id:task.coverage.sourceId} : undefined,
     input: {
       prompt: task.prompt,
       attachments: task.attachments.map((a) => a.path),
@@ -165,6 +180,7 @@ export function serializeTaskYaml(task: TaskVersion): string {
       max_infra_retries: task.execution.maxInfraRetries,
       interaction: task.execution.interaction,
       script: task.execution.script,
+      checkpoint_paths: task.execution.checkpointPaths,
     },
     budget: {
       tokens: task.budget.tokens,
@@ -191,4 +207,12 @@ export function serializeTaskYaml(task: TaskVersion): string {
     },
   }
   return yaml.dump(raw, { noRefs: true, lineWidth: -1, noCompatMode: true })
+}
+
+
+export function parseTaskDefinition(text: string): TaskYaml {
+  return TaskYamlSchema.parse(yaml.load(text))
+}
+export function dumpTaskDefinition(definition: unknown): string {
+  return yaml.dump(TaskYamlSchema.parse(definition), {noRefs:true,lineWidth:-1,noCompatMode:true})
 }

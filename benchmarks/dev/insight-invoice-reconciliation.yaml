@@ -1,0 +1,54 @@
+id: INSIGHT-RECONCILE-001
+name: 发票回款与逾期对账
+version: 1
+module: insight
+difficulty: L2
+critical: true
+coverage:
+  primary_capability: data-reconciliation
+  framework: none
+  language: json
+  family: internal-invoice-ledger-v1
+  source_id: internal-synthetic-invoice-v1
+input:
+  prompt: |
+    根据附件 assets/invoice-reconciliation-v1.json 完成发票回款对账，交付 analysis/reconciliation.json。
+    输入asOf是固定截止日，金额均为整数分，不能换算成元或四舍五入。
+    每张发票独立归集，customer相同不合并。仅累计status为posted的付款，void完全忽略。
+    paidCents为累计实收；outstandingCents=max(0,amountCents-paidCents)；
+    creditCents=max(0,paidCents-amountCents)，不能把超付直接抵扣其他发票。
+    overdue仅在outstandingCents大于0且due严格早于asOf时为true，截止日当天不逾期。
+    未收到付款和零金额发票也必须保留；records按id的Unicode升序排列。
+    输出必须恰好为以下结构，不增加或遗漏字段：
+    {"asOf":"输入截止日","records":[{"id":"发票ID","customer":"原客户名","amountCents":0,
+    "paidCents":0,"outstandingCents":0,"creditCents":0,"overdue":false}],
+    "summary":{"invoiceCount":0,"totalInvoicedCents":0,"totalPaidCents":0,
+    "totalOutstandingCents":0,"totalCreditCents":0,"overdueCount":0,"overdueCents":0}}
+    summary中的金额为records对应字段之和，overdueCents只累计overdue为true的outstandingCents。
+    所有金额与数量用JSON整数，overdue用布尔值。不要使用当前日期代替asOf。
+  attachments:
+    - assets/invoice-reconciliation-v1.json
+execution:
+  mode: api
+  repeat: 3
+  timeout_seconds: 600
+  max_infra_retries: 1
+  interaction: single-turn
+budget:
+  tokens: 100000
+  target_duration_seconds: 240
+expected:
+  artifact_type: json
+  entry_file: analysis/reconciliation.json
+  required_outputs: [analysis/reconciliation.json]
+evaluators:
+  - key: reconciliation_exact
+    evaluator_id: invoice-reconciliation-check
+    params: {path: analysis/reconciliation.json, reference: assets/invoice-reconciliation-v1.json}
+    weight: 1
+    is_required: true
+    metric_id: Q02
+scoring:
+  profile: default-v1
+  pass_score: 70
+  evidence_coverage_required: true

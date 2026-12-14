@@ -16,7 +16,8 @@ function sanitizeValue(v: unknown, depth = 0): unknown {
   if (typeof v === "object") {
     const out: Record<string, unknown> = {}
     for (const [k, val] of Object.entries(v as Record<string, unknown>)) {
-      if (SENSITIVE_KEY.test(k)) out[k] = "[已脱敏]"
+      if ((k === "estimatedTokens" || k === "tokens") && typeof val === "number" && Number.isFinite(val) && val >= 0) out[k] = val
+      else if (SENSITIVE_KEY.test(k)) out[k] = "[已脱敏]"
       else out[k] = sanitizeValue(val, depth + 1)
     }
     return out

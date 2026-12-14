@@ -1,0 +1,90 @@
+{
+  "previousMonth": "2026-10",
+  "currentMonth": "2026-11",
+  "records": [
+    {
+      "id": "E207",
+      "team": "ZETA",
+      "month": "2026-10",
+      "tokens": 200
+    },
+    {
+      "id": "E202",
+      "team": "ALPHA",
+      "month": "2026-10",
+      "tokens": 500
+    },
+    {
+      "id": "E205",
+      "team": "DELTA",
+      "month": "2026-11",
+      "tokens": 0
+    },
+    {
+      "id": "E203",
+      "team": "BETA",
+      "month": "2026-10",
+      "tokens": 0
+    },
+    {
+      "id": "E208",
+      "team": "ETA",
+      "month": "2026-10",
+      "tokens": 100
+    },
+    {
+      "id": "E202",
+      "team": "ALPHA",
+      "month": "2026-11",
+      "tokens": 200
+    },
+    {
+      "id": "E206",
+      "team": "EPSILON",
+      "month": "2026-10",
+      "tokens": 300
+    },
+    {
+      "id": "E201",
+      "team": "ALPHA",
+      "month": "2026-10",
+      "tokens": 1000
+    },
+    {
+      "id": "E208",
+      "team": "ETA",
+      "month": "2026-11",
+      "tokens": 200
+    },
+    {
+      "id": "E203",
+      "team": "BETA",
+      "month": "2026-11",
+      "tokens": 600
+    },
+    {
+      "id": "E207",
+      "team": "ZETA",
+      "month": "2026-11",
+      "tokens": 200
+    },
+    {
+      "id": "E201",
+      "team": "ALPHA",
+      "month": "2026-11",
+      "tokens": 1800
+    },
+    {
+      "id": "E204",
+      "team": "GAMMA",
+      "month": "2026-10",
+      "tokens": 400
+    },
+    {
+      "id": "E206",
+      "team": "EPSILON",
+      "month": "2026-11",
+      "tokens": 150
+    }
+  ]
+}

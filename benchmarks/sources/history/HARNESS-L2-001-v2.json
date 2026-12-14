@@ -1,0 +1,24 @@
+{
+  "taskId": "HARNESS-L2-001",
+  "version": 2,
+  "definition": "sources/history/HARNESS-L2-001-v2.yaml.txt",
+  "definitionSha256": "9229b81dc73a29a8d8bb86c6fbf6ff8ee7b49246597227c3df4ff692307d53aa",
+  "classification": "project-authored-protocol-task",
+  "upstream": {
+    "kind": "local-prior-definition",
+    "taskId": "HARNESS-L2-001",
+    "version": 1
+  },
+  "family": "internal-runtime-config-verification-v2",
+  "publicationStatus": "draft",
+  "businessReviewer": null,
+  "licenseReview": "Internal project-authored protocol task; no copied external materials",
+  "limitations": [
+    "Runtime Harness/Skill readback not yet proven on real OctoAgent",
+    "Artifact-only fixture endpoint cannot supply trusted trial state; remains unverified there",
+    "No candidate publication or independent human review"
+  ],
+  "originalDefinition": "dev/harness-HARNESS-L2-001.yaml",
+  "status": "historical-definition-not-current-catalogue",
+  "reason": "Superseded by version3 with frozen local Skill input and explicit JSON schema"
+}

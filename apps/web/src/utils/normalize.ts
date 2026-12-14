@@ -87,6 +87,8 @@ export function normalizeTrialDetail(data: unknown): TrialDetail {
     const trial = nested
     return {
       trial,
+      attempts: asList(d.attempts),
+      evaluationRuns: asList(d.evaluationRuns),
       traceEvents: asList<TraceEvent>(d.traceEvents ?? d.trace ?? []),
       artifacts: asList<Artifact>(d.artifacts),
       evaluations: asList<Evaluation>(d.evaluations),

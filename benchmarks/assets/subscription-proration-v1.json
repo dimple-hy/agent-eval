@@ -1,0 +1,58 @@
+{
+  "records": [
+    {
+      "id": "P-D",
+      "cycleStart": "2026-06-01",
+      "cycleEnd": "2026-06-03",
+      "effectiveDate": "2026-06-02",
+      "oldUnitPriceCents": 1,
+      "newUnitPriceCents": 2,
+      "quantity": 1
+    },
+    {
+      "id": "P-A",
+      "cycleStart": "2026-11-01",
+      "cycleEnd": "2026-12-01",
+      "effectiveDate": "2026-11-16",
+      "oldUnitPriceCents": 3000,
+      "newUnitPriceCents": 4500,
+      "quantity": 1
+    },
+    {
+      "id": "P-F",
+      "cycleStart": "2026-11-30",
+      "cycleEnd": "2026-12-01",
+      "effectiveDate": "2026-11-30",
+      "oldUnitPriceCents": 500,
+      "newUnitPriceCents": 0,
+      "quantity": 1
+    },
+    {
+      "id": "P-B",
+      "cycleStart": "2024-02-01",
+      "cycleEnd": "2024-03-01",
+      "effectiveDate": "2024-02-15",
+      "oldUnitPriceCents": 2900,
+      "newUnitPriceCents": 1450,
+      "quantity": 2
+    },
+    {
+      "id": "P-E",
+      "cycleStart": "2026-05-01",
+      "cycleEnd": "2026-06-01",
+      "effectiveDate": "2026-05-01",
+      "oldUnitPriceCents": 1000,
+      "newUnitPriceCents": 2000,
+      "quantity": 3
+    },
+    {
+      "id": "P-C",
+      "cycleStart": "2026-12-01",
+      "cycleEnd": "2027-01-01",
+      "effectiveDate": "2027-01-01",
+      "oldUnitPriceCents": 3100,
+      "newUnitPriceCents": 6200,
+      "quantity": 1
+    }
+  ]
+}

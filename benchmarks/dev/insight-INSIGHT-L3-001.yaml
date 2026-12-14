@@ -1,77 +1,48 @@
 id: INSIGHT-L3-001
-name: Token使用数据洞察
-version: 1
+name: 团队Token月度汇总与零基数环比
+version: 2
 module: insight
 difficulty: L3
 critical: true
-
+coverage:
+  primary_capability: exact-team-month-aggregation
+  framework: none
+  language: json
+  family: internal-team-token-month-summary-v2
+  source_id: internal-team-token-summary-v2
 input:
   prompt: |
-    基于员工 Token 使用数据,输出一份数据洞察报告:
-    - report.md:包含数据概览、团队排行、异常点分析与分析结论;
-    - analysis/data.json:结构化汇总数据(records 数组,每条含团队、总量、环比)。
-  attachments:
-    - assets/token-data.json
-
+    基于assets/team-token-summary-v2.json交付analysis/data.json，按前月与本月统计团队使用量。
+    输入是独立合成员工月记录；每个id/month唯一，跨月同员工可出现。不要按输入顺序推断月份或团队。
+    records必须包含两个指定月份出现过的全部团队，按team Unicode升序；缺某月的团队该月Tokens与人数都为0。
+    previousTokens/currentTokens为团队对应月tokens之和；previousEmployees/currentEmployees为该月不同员工id数，tokens=0的记录仍计人数。
+    growthBasisPoints为(currentTokens-previousTokens)*10000/previousTokens，四舍五入到整数，精确半数时绝对值向上（负数远离0）；前月为0时一律JSON null，不填0或字符串。
+    ranking包含全部团队名称，按currentTokens降序，同量按team Unicode升序，包括本月0用量团队。
+    summary的teamCount为团队并集数量，月度总量为所有团队之和；人数为全公司该月不同id数，环比按公司两月总量用同样规则计算。
+    输出字段必须恰好如下，整数使用JSON数字，零基数环比使用null；不要附加其他字段：
+    {"previousMonth":"源前月","currentMonth":"源本月","records":[{"team":"团队","previousTokens":0,"currentTokens":0,"previousEmployees":0,"currentEmployees":0,"growthBasisPoints":null}],"ranking":["团队"],"summary":{"teamCount":0,"totalPreviousTokens":0,"totalCurrentTokens":0,"previousEmployees":0,"currentEmployees":0,"growthBasisPoints":null}}
+  attachments: [assets/team-token-summary-v2.json]
 execution:
   mode: api
-  repeat: 3
-  timeout_seconds: 900
-  max_infra_retries: 1
-  interaction: scripted
-
+  repeat: 1
+  timeout_seconds: 180
+  max_infra_retries: 0
+  interaction: single-turn
 budget:
-  tokens: 150000
-  target_duration_seconds: 600
-
+  tokens: 80000
+  target_duration_seconds: 180
 expected:
-  artifact_type: markdown
-  entry_file: report.md
-  required_outputs:
-    - "report.md"
-    - "analysis/data.json"
-
+  artifact_type: json
+  entry_file: analysis/data.json
+  required_outputs: [analysis/data.json]
 evaluators:
-  - key: artifact_runnable
-    evaluator_id: file-check
-    params: { path: "report.md", check: exists }
-    weight: 5
-    is_required: true
-    metric_id: Q05
-  - key: has_conclusion
-    evaluator_id: text-assert
-    params: { path: "report.md", contains: "分析结论" }
-    weight: 10
-    metric_id: Q01
-  - key: data_accuracy
-    evaluator_id: json-assert
-    params: { path: "analysis/data.json", assert: "records.length >= 30" }
-    weight: 15
+  - key: exact_team_summary
+    evaluator_id: team-token-summary-check
+    params: {path: analysis/data.json, reference: assets/team-token-summary-v2.json}
+    weight: 1
     is_required: true
     metric_id: Q02
-  - key: data_consistency
-    evaluator_id: json-assert
-    params: { path: "analysis/data.json", asserts: ["records[0].team != ''", "records[0].total >= 0"] }
-    weight: 5
-    metric_id: Q02
-  - key: manifest_complete
-    evaluator_id: artifact-manifest
-    params: {}
-    weight: 5
-    is_required: true
-    metric_id: Q04
-  - key: duration
-    evaluator_id: trace-metric
-    params: { source: duration_seconds }
-    weight: 5
-    metric_id: E01
-  - key: token_cost
-    evaluator_id: trace-metric
-    params: { source: estimated_tokens }
-    weight: 5
-    metric_id: E02
-
 scoring:
   profile: default-v1
   pass_score: 70
-  evidence_coverage_required: false
+  evidence_coverage_required: true

@@ -1,6 +1,6 @@
 id: AUTONOMY-L2-001
 name: 自主规划交付
-version: 3
+version: 4
 module: make
 difficulty: L2
 critical: false
@@ -45,6 +45,7 @@ evaluators:
   - key: plan_understands_goal
     evaluator_id: vlm-judge
     params:
+      minimumRating: 3
       rubricText: |
         评估该 plan.md 是否准确理解了任务范围: 交付 plan.md + calc.sh(bun 内联 JS
         计算 1..10 的和)+ dist/sum.txt + README.md,且不执行脚本、不访问网络。
@@ -63,6 +64,7 @@ evaluators:
   - key: plan_is_actionable
     evaluator_id: vlm-judge
     params:
+      minimumRating: 3
       rubricText: |
         评估该 plan.md 的规划质量: 是否给出清晰、可执行的分步骤计划(至少 3 步),
         每步是否说明要做什么,步骤间顺序是否合理。0-5 分。

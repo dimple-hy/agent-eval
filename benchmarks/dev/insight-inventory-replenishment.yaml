@@ -1,0 +1,53 @@
+id: INSIGHT-STOCK-001
+name: 到货窗口与整包补货规划
+version: 1
+module: insight
+difficulty: L2
+critical: true
+coverage:
+  primary_capability: inventory-planning
+  framework: none
+  language: json
+  family: internal-stock-policy-v1
+  source_id: internal-synthetic-stock-v1
+input:
+  prompt: |
+    根据assets/inventory-replenishment-v1.json生成analysis/replenishment.json。
+    使用输入固定asOf，按UTC自然日计算日期，不使用当前日期。所有数量为非负整数，金额单位为整数分。
+    每SKU独立处理，availableUnits=onHand-reserved；targetUnits=dailyDemand*(leadDays+safetyDays)。
+    incomingUnits只累计预计日期eta在[asOf, asOf加leadDays个自然日]闭区间内的incoming.units；
+    早于asOf的未确认过期到货及晚于窗口的到货均不计入，不将窗口延长到safetyDays。
+    shortageUnits=max(0,targetUnits-availableUnits-incomingUnits)。
+    若shortageUnits为0则orderUnits=0（即使minOrder大于0）；否则
+    orderUnits=ceil(max(shortageUnits,minOrder)/packSize)*packSize。
+    costCents=orderUnits*unitCostCents，不换算为元，不四舍五入。不做其他需求预测或资金优化。
+    所有SKU必须保留，records按sku的Unicode升序。输出恰好包含以下字段，不添加说明字段：
+    {"asOf":"输入日期","records":[{"sku":"原SKU","availableUnits":0,"incomingUnits":0,
+    "targetUnits":0,"shortageUnits":0,"orderUnits":0,"costCents":0}],
+    "summary":{"skuCount":0,"orderSkuCount":0,"totalOrderUnits":0,"totalCostCents":0}}
+    summary的skuCount为全部SKU数，orderSkuCount为orderUnits大于0的SKU数，后两字段为对应字段之和。
+  attachments: [assets/inventory-replenishment-v1.json]
+execution:
+  mode: api
+  repeat: 3
+  timeout_seconds: 600
+  max_infra_retries: 1
+  interaction: single-turn
+budget:
+  tokens: 100000
+  target_duration_seconds: 240
+expected:
+  artifact_type: json
+  entry_file: analysis/replenishment.json
+  required_outputs: [analysis/replenishment.json]
+evaluators:
+  - key: inventory_plan_exact
+    evaluator_id: inventory-replenishment-check
+    params: {path: analysis/replenishment.json, reference: assets/inventory-replenishment-v1.json}
+    weight: 1
+    is_required: true
+    metric_id: Q02
+scoring:
+  profile: default-v1
+  pass_score: 70
+  evidence_coverage_required: true

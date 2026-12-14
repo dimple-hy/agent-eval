@@ -29,6 +29,8 @@ import { getBuiltinProfile } from "@octoagent-eval/scoring"
 
 export interface EvalDBOptions {
   path: string
+  /** Existing archives only: no directory creation, schema setup, or migration. */
+  readonly?: boolean
 }
 
 const SCHEMA = /* sql */ `
@@ -120,6 +122,32 @@ CREATE TABLE IF NOT EXISTS scoring_profiles (
   weights_json TEXT NOT NULL, function_spec_json TEXT NOT NULL DEFAULT '{}',
   created_at INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS experiment_profiles (
+  experiment_id TEXT PRIMARY KEY, profile_json TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS trial_attempts (
+  trial_id TEXT NOT NULL, attempt_no INTEGER NOT NULL, snapshot_json TEXT NOT NULL,
+  PRIMARY KEY(trial_id, attempt_no)
+);
+CREATE TABLE IF NOT EXISTS task_set_versions (
+  id TEXT PRIMARY KEY, task_set_id TEXT NOT NULL, version INTEGER NOT NULL, snapshot_json TEXT NOT NULL,
+  UNIQUE(task_set_id,version)
+);
+CREATE TABLE IF NOT EXISTS baselines (
+  id TEXT PRIMARY KEY, experiment_id TEXT NOT NULL, variant_id TEXT NOT NULL,
+  name TEXT NOT NULL, created_at INTEGER NOT NULL, snapshot_json TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS regressions (
+  id TEXT PRIMARY KEY, baseline_run TEXT NOT NULL, candidate_run TEXT NOT NULL,
+  task_id TEXT NOT NULL, task_version INTEGER NOT NULL, status TEXT NOT NULL,
+  reason TEXT NOT NULL, issue_ref TEXT NOT NULL, updated_at INTEGER NOT NULL,
+  UNIQUE(baseline_run, candidate_run)
+);
+CREATE TABLE IF NOT EXISTS evaluation_runs (
+  id TEXT PRIMARY KEY, trial_id TEXT NOT NULL, created_at INTEGER NOT NULL,
+  report_json TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_runs_trial ON evaluation_runs(trial_id, created_at);
 CREATE TABLE IF NOT EXISTS jobs (
   id TEXT PRIMARY KEY, type TEXT NOT NULL,
   payload_json TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending',
@@ -138,12 +166,30 @@ export class EvalDB {
   readonly db: Database
 
   constructor(opts: EvalDBOptions) {
+    if (opts.readonly) {
+      if (opts.path === ":memory:") throw new Error("Read-only audit requires a persisted database")
+      this.db = new Database(opts.path, {readonly: true})
+      this.db.exec("PRAGMA busy_timeout = 5000;")
+      this.db.exec("PRAGMA foreign_keys = ON;")
+      return
+    }
     if (opts.path !== ":memory:") mkdirSync(opts.path.slice(0, Math.max(0, opts.path.lastIndexOf("/"))), { recursive: true })
     this.db = new Database(opts.path)
     this.db.exec("PRAGMA journal_mode = WAL;")
     this.db.exec("PRAGMA busy_timeout = 5000;")
     this.db.exec("PRAGMA foreign_keys = ON;")
     this.db.exec(SCHEMA)
+    this.tx(() => {
+      const columns = this.db.query("PRAGMA table_info(trials)").all() as { name: string }[]
+      if (!columns.some(column => column.name === "repeat_index")) {
+        this.db.exec("ALTER TABLE trials ADD COLUMN repeat_index INTEGER")
+      }
+      const experimentColumns = this.db.query("PRAGMA table_info(experiments)").all() as {name: string}[]
+      const taskColumns = this.db.query("PRAGMA table_info(task_versions)").all() as {name:string}[]
+      if (!taskColumns.some(column => column.name === "coverage_json")) this.db.exec("ALTER TABLE task_versions ADD COLUMN coverage_json TEXT")
+      if (!experimentColumns.some(column => column.name === "mode")) this.db.exec("ALTER TABLE experiments ADD COLUMN mode TEXT NOT NULL DEFAULT 'debug'")
+      this.db.exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_trial_repeat ON trials(experiment_id, variant_id, task_version_id, task_version, repeat_index)")
+    })
   }
 
   close(): void {
@@ -151,15 +197,7 @@ export class EvalDB {
   }
 
   tx<T>(fn: () => T): T {
-    this.db.exec("BEGIN IMMEDIATE")
-    try {
-      const out = fn()
-      this.db.exec("COMMIT")
-      return out
-    } catch (err) {
-      this.db.exec("ROLLBACK")
-      throw err
-    }
+    return this.db.transaction(fn).immediate()
   }
 
   now(): number {
@@ -222,8 +260,8 @@ export class EvalDB {
       this.db
         .query(
           `INSERT INTO task_versions (id, version, task_set_id, name, module, difficulty, critical, prompt,
-             execution_json, budget_json, expected_json, scoring_json, environment_json, created_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+             execution_json, budget_json, expected_json, scoring_json, environment_json, created_at, coverage_json)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         )
         .run(
           task.id,
@@ -240,6 +278,7 @@ export class EvalDB {
           this.serialize(task.scoring),
           "{}",
           this.now(),
+          task.coverage ? this.serialize(task.coverage) : null,
         )
       for (const c of criteria) {
         this.db
@@ -310,6 +349,7 @@ export class EvalDB {
       module: row.module as TaskVersion["module"],
       difficulty: row.difficulty as TaskVersion["difficulty"],
       critical: Boolean(row.critical),
+      ...(row.coverage_json ? {coverage:this.deserialize<TaskVersion['coverage']>(String(row.coverage_json),undefined)} : {}),
       prompt: String(row.prompt),
       execution: this.deserialize(String(row.execution_json), { mode: "api", repeat: 1, timeoutSeconds: 900, maxInfraRetries: 1, interaction: "scripted" }),
       budget: this.deserialize(String(row.budget_json), { tokens: 0, targetDurationSeconds: 600 }),
@@ -458,6 +498,9 @@ export class EvalDB {
       name: string
       type: ExperimentType
       taskVersionIds: string[]
+      taskVersions?: Record<string, number>
+      mode?: "debug" | "formal"
+      profileSnapshot?: ScoringProfile
       repeatCount: number
       budget: ExperimentBudget
       scoringProfileId: string
@@ -478,7 +521,7 @@ export class EvalDB {
           input.name,
           input.type,
           this.serialize(input.taskVersionIds),
-          "{}",
+          this.serialize(input.taskVersions ?? Object.fromEntries(input.taskVersionIds.map(id => [id, this.getTaskVersions(id)[0]!.version]))),
           input.repeatCount,
           this.serialize(input.budget),
           input.scoringProfileId,
@@ -487,6 +530,8 @@ export class EvalDB {
           "created",
           this.now(),
         )
+      this.db.query("INSERT INTO experiment_profiles VALUES (?, ?)").run(input.id, this.serialize(input.profileSnapshot ?? this.resolveProfile(input.scoringProfileId)))
+      this.db.query("UPDATE experiments SET mode=? WHERE id=?").run(input.mode ?? "debug", input.id)
       for (const v of input.variants) {
         this.db
           .query(
@@ -519,6 +564,8 @@ export class EvalDB {
       id,
       name: String(row.name),
       type: row.type as ExperimentType,
+      mode: (row.mode ?? "debug") as "debug" | "formal",
+      taskVersions: this.deserialize<Record<string, number>>(String(row.task_set_snapshot_json), {}),
       taskVersionIds: this.deserialize<string[]>(String(row.task_version_ids_json), []),
       repeatCount: Number(row.repeat_count),
       budget: this.deserialize<ExperimentBudget>(String(row.budget_json), {}),
@@ -550,14 +597,15 @@ export class EvalDB {
       variantId: string
       taskVersionId: string
       taskVersion: number
+      repeatIndex?: number
       expectedConfig: Record<string, unknown>
     },
   ): void {
     this.db
       .query(
         `INSERT INTO trials (id, experiment_id, variant_id, task_version_id, task_version,
-           status, attempt, infra_retry_count, expected_config_json, created_at)
-         VALUES (?, ?, ?, ?, ?, 'created', 0, 0, ?, ?)`,
+           status, attempt, infra_retry_count, repeat_index, expected_config_json, created_at)
+         VALUES (?, ?, ?, ?, ?, 'created', 0, 0, ?, ?, ?)`,
       )
       .run(
         trial.id,
@@ -565,6 +613,7 @@ export class EvalDB {
         trial.variantId,
         trial.taskVersionId,
         trial.taskVersion,
+        trial.repeatIndex ?? null,
         this.serialize(trial.expectedConfig),
         this.now(),
       )
@@ -669,6 +718,7 @@ export class EvalDB {
       taskVersionId: String(row.task_version_id),
       taskVersion: Number(row.task_version),
       status: row.status as TrialStatus,
+      repeatIndex: row.repeat_index == null ? undefined : Number(row.repeat_index),
       attempt: Number(row.attempt),
       startedAt: row.started_at !== null && row.started_at !== undefined ? Number(row.started_at) : undefined,
       finishedAt: row.finished_at !== null && row.finished_at !== undefined ? Number(row.finished_at) : undefined,
@@ -985,6 +1035,11 @@ export class EvalDB {
       functionSpec: this.deserialize<Record<string, unknown>>(String(row.function_spec_json), {}),
       createdAt: Number(row.created_at),
     }
+  }
+
+  experimentProfile(exp: Experiment): ScoringProfile {
+    const row = this.db.query("SELECT profile_json FROM experiment_profiles WHERE experiment_id = ?").get(exp.id) as {profile_json: string} | null
+    return row ? JSON.parse(row.profile_json) as ScoringProfile : this.resolveProfile(exp.scoringProfileId)
   }
 
   resolveProfile(id: string): ScoringProfile {

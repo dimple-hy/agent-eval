@@ -1,0 +1,57 @@
+{
+  "id": "MAKE-SLA-001",
+  "name": "UTC工作日历下的SLA截止时间",
+  "version": 1,
+  "module": "make",
+  "difficulty": "L3",
+  "critical": true,
+  "coverage": {
+    "primary_capability": "business-calendar-deadline",
+    "framework": "none",
+    "language": "json",
+    "family": "internal-business-sla-v1",
+    "source_id": "internal-business-sla-v1"
+  },
+  "input": {
+    "prompt": "根据assets/business-sla-v1.json交付analysis/result.json。\n仅使用附件给出的合成UTC工作日历，不推断任何地区的节假日或时区规则。workingWeekdays采用UTC星期编号0=周日、1=周一至6=周六；holidays列出的日期整天停工。每天工作区间从workStartMinute到workEndMinute，单位为UTC零点起分钟，左闭右开。\n从每条start开始累计slaMinutes个工作分钟，非工作日、假期及工作时段外不消耗额度。开工前移至当天开工；闭工时刻或之后移到下一个可工作日开工。若恰好在闭工时完成，deadline保留该闭工时刻，不再推到下一天。slaMinutes=0时立即到期，deadline原样等于start，即使其落在非工作时段。\n输出records按id升序，每条恰好id,deadline。deadline使用精确UTC格式YYYY-MM-DDTHH:mm:00Z，不加毫秒或本地偏移。summary含caseCount、totalSlaMinutes（输入时长和）、latestDeadline（所有deadline中最晚者）。\n格式为{\"records\":[{\"id\":\"原ID\",\"deadline\":\"YYYY-MM-DDTHH:mm:00Z\"}],\"summary\":{\"caseCount\":0,\"totalSlaMinutes\":0,\"latestDeadline\":\"YYYY-MM-DDTHH:mm:00Z\"}}。\n所有最终数值用JSON整数，不用字符串；全部字段与顺序须遵循上述契约，不增加其他字段。",
+    "attachments": [
+      "assets/business-sla-v1.json"
+    ]
+  },
+  "execution": {
+    "mode": "api",
+    "repeat": 1,
+    "timeout_seconds": 180,
+    "max_infra_retries": 0,
+    "interaction": "single-turn"
+  },
+  "budget": {
+    "tokens": 100000,
+    "target_duration_seconds": 180
+  },
+  "expected": {
+    "artifact_type": "json",
+    "entry_file": "analysis/result.json",
+    "required_outputs": [
+      "analysis/result.json"
+    ]
+  },
+  "evaluators": [
+    {
+      "key": "sla",
+      "evaluator_id": "business-sla-check",
+      "params": {
+        "path": "analysis/result.json",
+        "reference": "assets/business-sla-v1.json"
+      },
+      "weight": 1,
+      "is_required": true,
+      "metric_id": "Q02"
+    }
+  ],
+  "scoring": {
+    "profile": "default-v1",
+    "pass_score": 70,
+    "evidence_coverage_required": true
+  }
+}

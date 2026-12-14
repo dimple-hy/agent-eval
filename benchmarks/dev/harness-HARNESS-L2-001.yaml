@@ -1,62 +1,59 @@
 id: HARNESS-L2-001
-name: Skill配置注入与校验
-version: 1
+name: 冻结Skill与Harness联合生效验证
+version: 3
 module: harness
 difficulty: L2
-critical: false
-
+critical: true
+coverage:
+  primary_capability: runtime-config-verification
+  framework: none
+  language: json
+  family: internal-runtime-config-verification-v3
+  source_id: internal-harness-skill-v3
 input:
   prompt: |
-    应用提供的 Agent 配置(Skill 与 Harness),在沙箱中完成一次配置生效验证:
-    将验证结果写入 output/result.json,包含 config.applied=true 与 skill 名称列表。
-
+    应用实验提供的非空Harness与Skill配置，调用原生skill工具加载agent-eval-config-proof。
+    交付output/result.json，准确结构为：
+    {"config":{"applied":true},"skills":["agent-eval-config-proof"],"systemProof":"system指定值","skillProof":"Skill指定值"}
+    config只含applied；skills、systemProof、skillProof均为根字段，与config同级，不能嵌套。
+    从system指令和已加载Skill取得证明值，不修改输入Skill。
+    无法加载或确认时如实写false及原因；Agent自述和单纯read文件不能替代实际工具及平台回读。
+    平台会独立核对冻结配置和实际Harness/Skill回读；缺失时待核实，不将自述当成功。
+  attachments: [.agents/skills/agent-eval-config-proof/SKILL.md]
 execution:
   mode: api
   repeat: 1
-  timeout_seconds: 600
-  max_infra_retries: 1
+  timeout_seconds: 180
+  max_infra_retries: 0
   interaction: single-turn
-
 budget:
   tokens: 80000
-  target_duration_seconds: 300
-
+  target_duration_seconds: 180
 expected:
   artifact_type: json
-  required_outputs:
-    - "output/result.json"
-
+  entry_file: output/result.json
+  required_outputs: [output/result.json]
 evaluators:
-  - key: artifact_runnable
-    evaluator_id: file-check
-    params: { path: "output/result.json", check: exists }
-    weight: 5
-    is_required: true
-    metric_id: Q05
-  - key: config_applied
+  - key: configuration_artifact
     evaluator_id: json-assert
-    params: { path: "output/result.json", assert: "config.applied == true" }
-    weight: 15
+    params:
+      path: output/result.json
+      asserts:
+        - config.applied == true
+        - skills.length == 1
+        - skills[0] == 'agent-eval-config-proof'
+        - systemProof == 'harness-v3-active'
+        - skillProof == 'frozen-skill-v3-loaded'
+    weight: 1
     is_required: true
     metric_id: Q02
-  - key: skill_listed
-    evaluator_id: json-assert
-    params: { path: "output/result.json", asserts: ["skills.length >= 1"] }
-    weight: 5
-    metric_id: Q02
-  - key: manifest_complete
-    evaluator_id: artifact-manifest
-    params: {}
-    weight: 5
+  - key: runtime_config_verified
+    evaluator_id: runtime-config-check
+    params: {fields: [harness, skill]}
+    weight: 1
     is_required: true
-    metric_id: Q04
-  - key: duration
-    evaluator_id: trace-metric
-    params: { source: duration_seconds }
-    weight: 5
-    metric_id: E01
-
+    metric_id: Q02
 scoring:
   profile: default-v1
   pass_score: 70
-  evidence_coverage_required: false
+  evidence_coverage_required: true

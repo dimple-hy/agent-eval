@@ -21,7 +21,7 @@ export interface ExecutionBundle {
   inputContents: Record<string, Uint8Array>
   timeoutSeconds: number
   maxInfraRetries: number
-  budget: { tokens?: number; maxDurationSeconds?: number }
+  budget: { tokens?: number; maxDurationSeconds?: number; exhausted?: string }
   workspaceDir: string
 }
 
@@ -45,12 +45,11 @@ export interface ArtifactBlob {
 export interface ExecutionPorts {
   loadExecutionBundle(trialId: string): Promise<ExecutionBundle | null>
   updateTrial(trialId: string, patch: TrialPatch): Promise<void>
+  /** Persist a sanitized event before returning; optional for non-durable embedders. */
+  checkpointTraceEvent?(event: TraceEvent): void
   saveTraceEvents(trialId: string, traceId: string, events: TraceEvent[]): Promise<void>
   saveArtifacts(trialId: string, blobs: ArtifactBlob[]): Promise<void>
-  clearTrialRuntimeData(trialId: string): Promise<void>
-  enqueueEvaluation(trialId: string): Promise<void>
-  /** 基础设施失败:重置为 queued 并重新入队执行 */
-  requeueExecution(trialId: string): Promise<void>
+  finishAttempt(trialId: string, patch: TrialPatch, retry: boolean, usage?: {tokens?: number; observedTokens?: number; toolCalls?: number; durationMs?: number}): Promise<void>
   /** 每个 trial 状态变化后调用,用于判断实验是否全部结束 */
   onTrialSettled(trialId: string): Promise<void>
 }
@@ -60,6 +59,7 @@ export interface EvaluationBundle {
   task: TaskVersion
   artifacts: Artifact[]
   trace: TraceEvent[]
+  observedTokens?: number
   profile: ScoringProfile
   passScore: number
   evidenceCoverageRequired: boolean
@@ -69,14 +69,15 @@ export interface EvaluationBundle {
 export interface EvaluationPorts {
   loadEvaluationBundle(trialId: string): Promise<EvaluationBundle | null>
   readArtifact(trialId: string, path: string): Promise<Uint8Array | null>
-  /** 历史复评:先清空该 trial 的历史评价/评分 */
-  clearTrialEvaluationData(trialId: string): Promise<void>
-  saveEvaluation(record: {
-    evaluation: Evaluation
-    observations: Observation[]
-    evidence: Evidence[]
-  }): Promise<void>
-  saveScores(trialId: string, summary: TrialScoreSummary): Promise<void>
-  markEvaluated(trialId: string, evaluatedAt: number): Promise<void>
+  saveEvidence(trialId: string, name: string, bytes: Uint8Array, mime: string): Promise<string>
+  publishEvaluation(trialId: string, records: CriterionEvaluation[], summary: TrialScoreSummary): Promise<void>
   onTrialSettled(trialId: string): Promise<void>
+}
+
+export interface CriterionEvaluation {
+  key: string
+  required: boolean
+  evaluation: Evaluation
+  observations: Observation[]
+  evidence: Evidence[]
 }

@@ -131,6 +131,7 @@ export interface TaskSet {
 
 /** /tasks 列表项（当前版本任务，含 taskSetId） */
 export interface TaskListItem {
+  status?: string
   id: string
   version?: number
   name: string
@@ -181,6 +182,9 @@ export interface VariantSummary {
 }
 
 export interface ExperimentSummary {
+  judgedCount?: number
+  scoredCount?: number
+  decisionCoverage?: number
   trialCount?: number
   completedCount?: number
   passCount?: number
@@ -191,6 +195,9 @@ export interface ExperimentSummary {
 }
 
 export interface Experiment {
+  budgetState?:{usedTokens:number;unknownAttempts:number;totalRemaining?:number;remainingSeconds?:number;estimatedCost:number|null;exhausted?:string}
+  mode?: "debug" | "formal"
+  taskVersions?: Record<string, number>
   id: string
   name: string
   type: ExperimentType
@@ -207,7 +214,8 @@ export interface Experiment {
 }
 
 export interface TrialScore {
-  score: number
+  verdict?: string
+  score: number | null
   coverageRate: number
   pass: boolean
   formal: boolean
@@ -311,6 +319,8 @@ export interface Score {
 }
 
 export interface TrialDetail {
+  attempts?: Array<{attempt: number; workspaceDir: string; startedAt: number; finishedAt: number; result: {status: string}}>
+  evaluationRuns?: Array<{id: string; createdAt: number; verdict: string}>
   trial: Trial
   traceEvents: TraceEvent[]
   artifacts: Artifact[]
@@ -335,6 +345,7 @@ export interface DimensionStats {
 }
 
 export interface CompareVariant {
+  formalResults?: {planned: number; judged: number; passed: number; passRate: number | null}
   id: string
   label: string
   agentConfigName?: string
@@ -343,8 +354,8 @@ export interface CompareVariant {
   passCount: number
   passRate: number
   coverageRate: number
-  scoreAvg: number
-  scoreMedian?: number
+  scoreAvg: number | null
+  scoreMedian?: number | null
   scoreByMetric: Record<string, MetricStats>
   scoreByDimension: Record<string, DimensionStats>
   scoreDistribution: number[]
@@ -364,6 +375,8 @@ export interface MetricMeta {
 }
 
 export interface CompareResult {
+  statistics?: Array<{candidateLabel: string; tasks: number; mean: number; interval95: number[] | null; lowSample: boolean}>
+  pairs?: Array<{task: string; version: number; repeat: number; candidateLabel: string; baselineId?: string; candidateId: string; baselineVerdict: string; candidateVerdict: string; delta: number | null; regression: boolean}>
   experimentId: string
   profileId?: string
   passScore?: number
@@ -421,13 +434,20 @@ export interface Meta {
 }
 
 export interface CreateExperimentInput {
+  mode?: "debug" | "formal"
+  taskVersions?: Record<string, number>
   name: string
   type: ExperimentType
   taskVersionIds: string[]
   repeatCount: number
-  budget?: { tokens?: number }
+  budget?: { tokens?: number; unlimitedTokens?:boolean; totalTokens?:number; totalDurationSeconds?:number; maxCost?:number; tokenCostPerMillion?:number }
   variants: Array<{ label: string; agentConfigId: string; variables?: Record<string, unknown> }>
   scoringProfileId?: string
   passScore?: number
   evidenceCoverageRequired?: boolean
+}
+
+export interface PreflightResult {
+  ok: boolean; checkedAt: number; trialCount: number; taskVersions: Record<string,number>
+  checks: Array<{key:string;status:'passed'|'failed'|'warning';message:string;taskId?:string;check?:{kind?:string;reason?:string}}>
 }

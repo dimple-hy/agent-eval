@@ -1,16 +1,17 @@
 id: HIDDEN-INSIGHT-001
 name: 隐藏集-大数据量洞察
-version: 1
+version: 2
 module: insight
 difficulty: L3
 critical: true
 
 input:
   prompt: |
-    对大数据量 Token 数据生成洞察:输出 analysis/data.json,records 至少 50 条;
+    对附件中的合成 Token 数据生成洞察:输出 analysis/data.json,records 至少 50 条。
+    原样保留附件全部64条记录的id、name、team、tokens、month，允许调整记录顺序，禁止遗漏、重复或补造记录；
     报告 report.md 需包含分析结论与风险提示。
   attachments:
-    - assets/token-data.json
+    - assets/hidden-token-data-v2.json
 
 execution:
   mode: api
@@ -54,6 +55,16 @@ evaluators:
     weight: 5
     is_required: true
     metric_id: Q04
+  - key: source_records_match
+    evaluator_id: json-records-match
+    params:
+      path: analysis/data.json
+      reference: assets/hidden-token-data-v2.json
+      key: id
+      fields: [name, team, tokens, month]
+    weight: 20
+    is_required: true
+    metric_id: Q02
   - key: visual_quality
     evaluator_id: vlm-judge
     params: { rubric: "rubrics/data-accuracy.md" }

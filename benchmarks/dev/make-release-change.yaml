@@ -1,0 +1,90 @@
+{
+  "id": "MAKE-RELEASE-CHANGE-001",
+  "name": "双轮发布清单局部变更与非目标文件保护",
+  "version": 1,
+  "module": "make",
+  "difficulty": "L3",
+  "critical": true,
+  "coverage": {
+    "primary_capability": "multi-turn-release-change",
+    "framework": "none",
+    "language": "json",
+    "family": "internal-release-change-v1",
+    "source_id": "internal-release-change-v1"
+  },
+  "input": {
+    "prompt": "根据assets/release-change-v1.json完成本轮交付。写入release/manifest.json，恰好包含输入manifest的project、revision、services，services按id Unicode升序排列，每服务恰好id、image、replicas。写入release/notes.json，内容对象恰好为输入notes，字段与数值完全一致。两个文件须为有效JSON，不增加字段，不用符号链接，每文件不超过1MiB。完成当前轮后结束回复并等待下一条消息。",
+    "attachments": [
+      "assets/release-change-v1.json"
+    ]
+  },
+  "execution": {
+    "mode": "api",
+    "repeat": 1,
+    "timeout_seconds": 600,
+    "max_infra_retries": 0,
+    "interaction": "scripted",
+    "checkpoint_paths": [
+      "release/manifest.json",
+      "release/notes.json"
+    ],
+    "script": [
+      {
+        "when": "after",
+        "reply": "这是第二轮发布变更。以第一轮实际交付为基础，只应用下面请求：将revision改为请求值，对patches按id仅更新显式给出的字段，其他服务与未指定字段保持原值，services仍按id Unicode升序，结构与字段不增加。release/notes.json逐字节保持第一轮原样（不能重新格式化）。完成后结束回复。\n<change_request>\n{\n  \"revision\": 2,\n  \"patches\": [\n    {\n      \"id\": \"api\",\n      \"image\": \"api:1.1.0\",\n      \"replicas\": 3\n    },\n    {\n      \"id\": \"web\",\n      \"replicas\": 2\n    }\n  ]\n}\n</change_request>"
+      }
+    ]
+  },
+  "budget": {
+    "tokens": 200000,
+    "target_duration_seconds": 600
+  },
+  "expected": {
+    "artifact_type": "json",
+    "entry_file": "release/manifest.json",
+    "required_outputs": [
+      "release/manifest.json",
+      "release/notes.json"
+    ]
+  },
+  "evaluators": [
+    {
+      "key": "final",
+      "evaluator_id": "release-change-check",
+      "params": {
+        "reference": "assets/release-change-v1.json",
+        "check": "final"
+      },
+      "weight": 1,
+      "is_required": true,
+      "metric_id": "Q02"
+    },
+    {
+      "key": "history",
+      "evaluator_id": "release-change-check",
+      "params": {
+        "reference": "assets/release-change-v1.json",
+        "check": "history"
+      },
+      "weight": 1,
+      "is_required": true,
+      "metric_id": "Q02"
+    },
+    {
+      "key": "preserved",
+      "evaluator_id": "release-change-check",
+      "params": {
+        "reference": "assets/release-change-v1.json",
+        "check": "preserved"
+      },
+      "weight": 1,
+      "is_required": true,
+      "metric_id": "Q02"
+    }
+  ],
+  "scoring": {
+    "profile": "default-v1",
+    "pass_score": 70,
+    "evidence_coverage_required": true
+  }
+}

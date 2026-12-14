@@ -26,7 +26,7 @@ function sha256(bytes: Uint8Array): string {
   return new Bun.CryptoHasher("sha256").update(bytes).digest("hex")
 }
 
-function rawAttachmentPaths(text: string): string[] {
+export function rawAttachmentPaths(text: string): string[] {
   try {
     const doc = yaml.load(text) as { input?: { attachments?: unknown } } | null
     const list = doc?.input?.attachments

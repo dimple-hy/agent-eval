@@ -1,0 +1,57 @@
+{
+  "id": "INSIGHT-TIERED-BILLING-001",
+  "name": "累进阶梯用量计费与折扣税序",
+  "version": 1,
+  "module": "insight",
+  "difficulty": "L3",
+  "critical": true,
+  "coverage": {
+    "primary_capability": "marginal-tier-billing",
+    "framework": "none",
+    "language": "json",
+    "family": "internal-tiered-billing-v1",
+    "source_id": "internal-tiered-billing-v1"
+  },
+  "input": {
+    "prompt": "根据assets/tiered-billing-v1.json交付analysis/result.json。\n本题使用合成计费政策，不代表真实服务价格或税务规则。tiers是累进边际区间：第一档从第1单位至upToUnits（包含）；后档仅对超过前界至本档上界的单位计价，最后null表示无上界。不能把全部用量套最后一档单价。\nusageCostCents为各档数量乘单价之和。discountCents=usageCostCents*discountBasisPoints/10000，四舍五入到整数分，恰好半分向上。基础费baseFeeCents不享折扣，0用量也收基础费。\nsubtotalCents=baseFeeCents+usageCostCents-discountCents；taxCents=subtotalCents*taxBasisPoints/10000，独立四舍五入半分向上；totalCents=subtotalCents+taxCents。先折扣再税，不能对汇总值一次舍入替代逐账户处理。\nrecords按id升序，恰好含id,units,usageCostCents,discountCents,subtotalCents,taxCents,totalCents。summary的accountCount为账户数，其余字段totalUnits,totalUsageCostCents,totalDiscountCents,totalSubtotalCents,totalTaxCents,totalCents均为对应逐账户字段之和。\n输出恰好为{\"records\":[{\"id\":\"原ID\",\"units\":0,\"usageCostCents\":0,\"discountCents\":0,\"subtotalCents\":0,\"taxCents\":0,\"totalCents\":0}],\"summary\":{\"accountCount\":0,\"totalUnits\":0,\"totalUsageCostCents\":0,\"totalDiscountCents\":0,\"totalSubtotalCents\":0,\"totalTaxCents\":0,\"totalCents\":0}}。\n所有最终数值用JSON整数，不用字符串；全部字段与顺序须遵循上述契约，不增加其他字段。",
+    "attachments": [
+      "assets/tiered-billing-v1.json"
+    ]
+  },
+  "execution": {
+    "mode": "api",
+    "repeat": 1,
+    "timeout_seconds": 180,
+    "max_infra_retries": 0,
+    "interaction": "single-turn"
+  },
+  "budget": {
+    "tokens": 100000,
+    "target_duration_seconds": 180
+  },
+  "expected": {
+    "artifact_type": "json",
+    "entry_file": "analysis/result.json",
+    "required_outputs": [
+      "analysis/result.json"
+    ]
+  },
+  "evaluators": [
+    {
+      "key": "tiered",
+      "evaluator_id": "tiered-billing-check",
+      "params": {
+        "path": "analysis/result.json",
+        "reference": "assets/tiered-billing-v1.json"
+      },
+      "weight": 1,
+      "is_required": true,
+      "metric_id": "Q02"
+    }
+  ],
+  "scoring": {
+    "profile": "default-v1",
+    "pass_score": 70,
+    "evidence_coverage_required": true
+  }
+}

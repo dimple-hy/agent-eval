@@ -1,0 +1,11 @@
+{
+  "asOf":"2027-02-26",
+  "items":[
+    {"sku":"SKU-D","dailyDemand":1,"leadDays":1,"safetyDays":0,"onHand":0,"reserved":0,"packSize":4,"minOrder":10,"unitCostCents":101,"incoming":[]},
+    {"sku":"SKU-A","dailyDemand":5,"leadDays":3,"safetyDays":2,"onHand":12,"reserved":2,"packSize":6,"minOrder":0,"unitCostCents":199,"incoming":[{"id":"IN-A1","eta":"2027-03-01","units":4},{"id":"IN-A2","eta":"2027-03-02","units":100},{"id":"IN-A3","eta":"2027-02-25","units":20}]},
+    {"sku":"SKU-F","dailyDemand":4,"leadDays":2,"safetyDays":0,"onHand":3,"reserved":0,"packSize":5,"minOrder":5,"unitCostCents":300,"incoming":[{"id":"IN-F1","eta":"2027-02-28","units":2},{"id":"IN-F2","eta":"2027-02-26","units":3}]},
+    {"sku":"SKU-B","dailyDemand":2,"leadDays":2,"safetyDays":1,"onHand":10,"reserved":4,"packSize":4,"minOrder":12,"unitCostCents":250,"incoming":[]},
+    {"sku":"SKU-E","dailyDemand":3,"leadDays":0,"safetyDays":2,"onHand":1,"reserved":1,"packSize":1,"minOrder":0,"unitCostCents":99,"incoming":[{"id":"IN-E1","eta":"2027-02-26","units":2},{"id":"IN-E2","eta":"2027-02-27","units":100},{"id":"IN-E3","eta":"2027-02-25","units":999}]},
+    {"sku":"SKU-C","dailyDemand":0,"leadDays":1,"safetyDays":5,"onHand":0,"reserved":0,"packSize":3,"minOrder":10,"unitCostCents":5,"incoming":[]}
+  ]
+}

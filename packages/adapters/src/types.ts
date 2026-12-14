@@ -17,6 +17,7 @@ export interface AdapterEvent {
 
 export interface AdapterSessionSpec {
   trialId: string
+  tokenBudget?: number
   /** 本 trial 独立工作空间(输入附件已复制到此) */
   workspaceDir: string
   task: TaskVersion
@@ -27,6 +28,8 @@ export interface AdapterSessionSpec {
   inputManifest: Record<string, string>
   emit: (event: AdapterEvent) => void
   signal: AbortSignal
+  /** Worker-owned archival boundary, awaited after native idle and before the next prompt. */
+  captureScriptedTurn?: (turn: number) => Promise<void>
 }
 
 export type AdapterRunStatus = "completed" | "failed" | "aborted" | "budget-exceeded"
@@ -37,7 +40,8 @@ export interface AdapterRunResult {
   /** 被测侧回读的实际配置(读不到则不填 → config-unverified) */
   actualConfig?: Record<string, unknown>
   sessionExport?: unknown
-  usage?: { tokens?: number; toolCalls?: number; durationMs?: number }
+  /** observedTokens retains partial observations on interrupted runs; it is not a total or bill. */
+  usage?: { tokens?: number; observedTokens?: number; toolCalls?: number; durationMs?: number }
   /** 适配器明确声明产出的文件相对路径(用于阶段/最终产物标注) */
   createdPaths?: string[]
 }

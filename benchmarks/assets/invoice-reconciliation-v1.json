@@ -1,0 +1,20 @@
+{
+  "asOf": "2027-03-01",
+  "invoices": [
+    {"id":"INV-C","customer":"青禾书店","due":"2027-03-01","amountCents":10001},
+    {"id":"INV-A","customer":"北辰工作室","due":"2027-02-28","amountCents":25000},
+    {"id":"INV-F","customer":"零额测试客户","due":"2027-02-01","amountCents":0},
+    {"id":"INV-B","customer":"北辰工作室","due":"2027-02-20","amountCents":4999},
+    {"id":"INV-E","customer":"晚晴咖啡","due":"2027-03-02","amountCents":8000},
+    {"id":"INV-D","customer":"远山设计","due":"2027-01-31","amountCents":12000}
+  ],
+  "payments": [
+    {"id":"PAY-1","invoiceId":"INV-A","amountCents":10000,"status":"posted"},
+    {"id":"PAY-2","invoiceId":"INV-B","amountCents":4999,"status":"posted"},
+    {"id":"PAY-3","invoiceId":"INV-A","amountCents":15000,"status":"void"},
+    {"id":"PAY-4","invoiceId":"INV-D","amountCents":12500,"status":"posted"},
+    {"id":"PAY-5","invoiceId":"INV-A","amountCents":2500,"status":"posted"},
+    {"id":"PAY-6","invoiceId":"INV-C","amountCents":1,"status":"posted"},
+    {"id":"PAY-7","invoiceId":"INV-E","amountCents":8000,"status":"void"}
+  ]
+}

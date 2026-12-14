@@ -1,0 +1,28 @@
+{
+  "manifest": {
+    "project": "Comet",
+    "revision": 1,
+    "services": [
+      {
+        "id": "worker",
+        "image": "worker:1.0.0",
+        "replicas": 1
+      },
+      {
+        "id": "web",
+        "image": "web:1.0.0",
+        "replicas": 1
+      },
+      {
+        "id": "api",
+        "image": "api:1.0.0",
+        "replicas": 2
+      }
+    ]
+  },
+  "notes": {
+    "owner": "synthetic-owner",
+    "region": "demo-east",
+    "retentionDays": 14
+  }
+}

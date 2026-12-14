@@ -23,16 +23,18 @@ function loadRootEnv(repoRoot: string): Record<string, string> {
 }
 
 export interface ServerConfig {
+  browserExecutablePath?: string
   port: number
   repoRoot: string
   dataDir: string
+  workspaceRoot?: string
   benchmarksDir: string
   rubricsDir: string
   autoSeedDemoAgent: boolean
   autoSeedTasks: boolean
   octoagent: { baseURL?: string; apiKey?: string; workspaceRoot?: string }
   httpBridge: { baseURL?: string; apiKey?: string }
-  judge: { baseURL?: string; apiKey?: string; model?: string; stubMode: "skip" | "score" }
+  judge: { baseURL?: string; apiKey?: string; model?: string; providerConfigURL?:string; providerId?:string; calibrationPolicyPath?:string; stubMode: "skip" | "score" }
 }
 
 export function loadConfig(env: Record<string, string | undefined> = Bun.env as Record<string, string | undefined>): ServerConfig {
@@ -41,9 +43,11 @@ export function loadConfig(env: Record<string, string | undefined> = Bun.env as 
   const merged: Record<string, string | undefined> = { ...loadRootEnv(repoRoot), ...env }
   const dataDir = merged.EVAL_DATA_DIR ? resolve(repoRoot, merged.EVAL_DATA_DIR) : join(repoRoot, "data")
   return {
+    browserExecutablePath: merged.EVAL_CHROMIUM_PATH?.trim() || undefined,
     port: Number(merged.PORT ?? 4310),
     repoRoot,
     dataDir,
+    workspaceRoot:merged.EVAL_WORKSPACE_ROOT?.trim()?resolve(repoRoot,merged.EVAL_WORKSPACE_ROOT.trim()):undefined,
     benchmarksDir: join(repoRoot, "benchmarks"),
     rubricsDir: join(repoRoot, "rubrics"),
     autoSeedDemoAgent: merged.AUTO_SEED_DEMO_AGENT !== "false",
@@ -58,6 +62,9 @@ export function loadConfig(env: Record<string, string | undefined> = Bun.env as 
       apiKey: merged.HTTP_BRIDGE_API_KEY?.trim() || undefined,
     },
     judge: {
+      calibrationPolicyPath: merged.AI_JUDGE_CALIBRATION_POLICY?.trim() ? resolve(repoRoot,merged.AI_JUDGE_CALIBRATION_POLICY.trim()) : undefined,
+      providerConfigURL: merged.AI_JUDGE_PROVIDER_CONFIG_URL?.trim() || undefined,
+      providerId: merged.AI_JUDGE_PROVIDER_ID?.trim() || undefined,
       baseURL: merged.AI_JUDGE_BASE_URL?.trim() || undefined,
       apiKey: merged.AI_JUDGE_API_KEY?.trim() || undefined,
       model: merged.AI_JUDGE_MODEL?.trim() || undefined,

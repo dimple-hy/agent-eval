@@ -14,16 +14,28 @@
     "dev:server": "bun run --cwd apps/server dev",
     "dev:web": "bun run --cwd apps/web dev",
     "build:web": "bun run --cwd apps/web build",
-    "start": "bun run --cwd apps/server start",
+    "start": "bun run build:web && bun run --cwd apps/server start",
     "seed": "bun run --cwd apps/server seed",
     "selfcheck": "bun run --cwd apps/server selfcheck",
     "typecheck": "tsc --noEmit",
-    "test": "bun test"
+    "test": "bun test",
+    "check": "bun run typecheck && bun run --cwd apps/web typecheck && bun run build:web",
+    "test:unit": "bun test tests/unit",
+    "test:browser": "bun scripts/browser-smoke.ts",
+    "test:http": "bun scripts/http-smoke.ts",
+    "test:octoagent": "bun scripts/real-acceptance.ts",
+    "benchmarks:validate": "bun scripts/validate-benchmarks.ts",
+    "benchmarks:audit": "bun scripts/benchmark-audit.ts",
+    "test:process": "bun scripts/process-smoke.ts",
+    "test:ui": "bun scripts/ui-smoke.ts",
+    "test:task-fixtures": "bun scripts/task-fixture-smoke.ts",
+    "judge:calibration-audit": "bun scripts/judge-calibration-audit.ts"
   },
   "devDependencies": {
     "@types/bun": "^1.1.14",
     "@types/node": "^22.10.5",
-    "typescript": "^5.7.3"
+    "typescript": "^5.7.3",
+    "playwright-core": "1.59.1"
   },
   "packageManager": "bun@1.3.13"
 }

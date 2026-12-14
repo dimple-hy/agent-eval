@@ -94,7 +94,7 @@ function durationText(e: Evaluation): string {
 
       <el-table v-if="evaluations.length" :data="evaluations" size="default">
         <el-table-column type="expand">
-          <template #default="{ row }: { row: Evaluation }">
+          <template #default="{ row }">
             <div class="eval-detail">
               <template v-if="row.observations?.length">
                 <div v-for="obs in row.observations" :key="obs.id" class="obs-row">
@@ -117,10 +117,10 @@ function durationText(e: Evaluation): string {
           </template>
         </el-table-column>
         <el-table-column prop="id" label="ID" min-width="190">
-          <template #default="{ row }: { row: Evaluation }"><span class="id-cell">{{ row.id }}</span></template>
+          <template #default="{ row }"><span class="id-cell">{{ row.id }}</span></template>
         </el-table-column>
         <el-table-column label="Trial" min-width="200">
-          <template #default="{ row }: { row: Evaluation }">
+          <template #default="{ row }">
             <el-button link type="primary" size="small" @click="router.push(`/trials/${row.trialId}`)">
               <span class="mono">{{ row.trialId }}</span>
             </el-button>
@@ -128,21 +128,21 @@ function durationText(e: Evaluation): string {
         </el-table-column>
         <el-table-column prop="evaluatorId" label="Evaluator" min-width="140" />
         <el-table-column label="状态" width="90">
-          <template #default="{ row }: { row: Evaluation }">
+          <template #default="{ row }">
             <el-tag :type="evalStatusMeta(row.status).type" size="small">{{ evalStatusMeta(row.status).label }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column label="开始时间" width="170">
-          <template #default="{ row }: { row: Evaluation }">{{ fmtTs(row.startedAt) }}</template>
+          <template #default="{ row }">{{ fmtTs(row.startedAt) }}</template>
         </el-table-column>
         <el-table-column label="结束时间" width="170">
-          <template #default="{ row }: { row: Evaluation }">{{ fmtTs(row.finishedAt) }}</template>
+          <template #default="{ row }">{{ fmtTs(row.finishedAt) }}</template>
         </el-table-column>
         <el-table-column label="耗时" width="90">
-          <template #default="{ row }: { row: Evaluation }">{{ durationText(row) }}</template>
+          <template #default="{ row }">{{ durationText(row as Evaluation) }}</template>
         </el-table-column>
         <el-table-column label="错误" min-width="160" show-overflow-tooltip>
-          <template #default="{ row }: { row: Evaluation }">
+          <template #default="{ row }">
             <span v-if="row.error" class="text-danger">{{ row.error }}</span>
             <span v-else class="text-muted">—</span>
           </template>

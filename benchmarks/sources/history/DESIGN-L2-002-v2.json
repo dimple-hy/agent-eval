@@ -1,0 +1,25 @@
+{
+  "taskId": "DESIGN-L2-002",
+  "version": 2,
+  "definition": "sources/history/DESIGN-L2-002-v2.yaml.txt",
+  "definitionSha256": "386bce9a397ec74f10a5bcede8613d3c547ac7c3c698a5233f1d47e104583fe2",
+  "classification": "project-authored-interactive-landing-page",
+  "author": "Codex AI, user-delegated",
+  "upstream": {
+    "kind": "local-prior-definition",
+    "taskId": "DESIGN-L2-002",
+    "version": 1
+  },
+  "family": "internal-product-landing-billing-v2",
+  "publicationStatus": "draft",
+  "businessReviewer": null,
+  "licenseReview": "Internal project-authored page and fictional demonstration prices; no external copied assets",
+  "limitations": [
+    "Explicit visual conformance is not a beauty score",
+    "Fictional demonstration prices do not describe real OctoAgent pricing",
+    "Old v1 experiments remain frozen"
+  ],
+  "originalDefinition": "dev/design-DESIGN-L2-002.yaml",
+  "status": "historical-definition-not-current-catalogue",
+  "reason": "Version3 fixes public paragraph versus nested container selector mismatch; preserves actual v2 failure"
+}

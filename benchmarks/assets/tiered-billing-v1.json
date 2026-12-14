@@ -1,0 +1,50 @@
+{
+  "baseFeeCents": 50,
+  "taxBasisPoints": 750,
+  "tiers": [
+    {
+      "upToUnits": 100,
+      "unitPriceCents": 10
+    },
+    {
+      "upToUnits": 200,
+      "unitPriceCents": 8
+    },
+    {
+      "upToUnits": null,
+      "unitPriceCents": 5
+    }
+  ],
+  "records": [
+    {
+      "id": "T-201",
+      "units": 201,
+      "discountBasisPoints": 5000
+    },
+    {
+      "id": "T-0",
+      "units": 0,
+      "discountBasisPoints": 0
+    },
+    {
+      "id": "T-350",
+      "units": 350,
+      "discountBasisPoints": 10000
+    },
+    {
+      "id": "T-101",
+      "units": 101,
+      "discountBasisPoints": 1000
+    },
+    {
+      "id": "T-100",
+      "units": 100,
+      "discountBasisPoints": 0
+    },
+    {
+      "id": "T-200",
+      "units": 200,
+      "discountBasisPoints": 0
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+// One-time version migration; refuses to overwrite the new definition or history.
+import assert from 'node:assert/strict'
+import {readFileSync,writeFileSync,existsSync} from 'node:fs'
+import {resolve,join} from 'node:path'
+import {createHash} from 'node:crypto'
+const root=resolve(import.meta.dir,'../benchmarks'),file=join(root,'dev/design-DESIGN-L2-002.yaml'),old=readFileSync(file),sha=(b:Buffer|string)=>createHash('sha256').update(b).digest('hex'),manifestFile=join(root,'PROVENANCE.json'),manifest=JSON.parse(readFileSync(manifestFile,'utf8'))
+assert(old.toString().includes('version: 1'));assert(!existsSync(join(root,'sources/history/DESIGN-L2-002-v1.json')))
+const history='sources/history/DESIGN-L2-002-v1.yaml.txt';writeFileSync(join(root,history),old)
+const record={taskId:'DESIGN-L2-002',version:1,definition:history,definitionSha256:sha(old),classification:'legacy-project-task-unreviewed',originalDefinition:'dev/design-DESIGN-L2-002.yaml',status:'historical-definition-not-current-catalogue',reason:'Version2 verifies visible content, actual billing transitions and a public visual contract'}
+const archive='sources/history/DESIGN-L2-002-v1.json';writeFileSync(join(root,archive),JSON.stringify(record,null,2)+'\n');manifest.historicalArchives.push({path:archive,sha256:sha(readFileSync(join(root,archive)))})
+const viewports=[{width:390,height:844},{width:1440,height:900}],count=(selector:string)=>({action:'count',selector,count:1}),exact=(selector:string,text:string)=>count(selector+':visible:text-is('+JSON.stringify(text)+')')
+const content:any[]=[{action:'text-equals',selector:'title',value:'OctoAgent 演示平台'},count('h1:visible'),exact('h1','把任务、执行与报告串起来'),count('#intro:visible'),count('#intro p:visible:has-text("版本化任务"):has-text("真实 Agent 执行"):has-text("可追溯报告")'),count('nav[aria-label="主导航"] a[href="#features"]:visible'),count('nav[aria-label="主导航"] a[href="#pricing"]:visible'),count('[data-testid=cta][href="#pricing"]:visible'),exact('#features h2','核心特性')]
+for(const [feature,title,description] of [['tasks','版本化任务','冻结输入与验收规则。'],['execution','真实执行','收集产物与运行轨迹。'],['reports','可追溯报告','保留历史与比较证据。']])content.push(exact('[data-feature='+feature+'] h3',title!),exact('[data-feature='+feature+'] p',description!))
+content.push(exact('#pricing h2','演示定价'),count('#pricing p:visible:has-text("虚构演示价格"):has-text("不代表实际收费")'),exact('#pricing h3','基础版'),exact('#pricing h3','团队版'),exact('[data-testid=free-price]','0'))
+content.push(exact('nav[aria-label="主导航"] a[href="#features"]','核心特性'),exact('nav[aria-label="主导航"] a[href="#pricing"]','演示定价'),exact('[data-testid=cta][href="#pricing"]','查看演示方案'))
+const billing:any[]=[]
+for(const [period,price,unit,note] of [[null,'24','元/月','按月支付24元'],['按年','240','元/年','按年支付240元'],['按月','24','元/月','按月支付24元']]){if(period)billing.push({action:'click',role:'button',name:period});billing.push(exact('[data-testid=team-price]',price!),exact('[data-testid=price-unit]',unit!),exact('[data-testid=billing-note]',note!),count('button[aria-pressed="true"]:visible:text-is('+JSON.stringify(period??'按月')+')'),count('button[aria-pressed="true"]:visible'),count('button[aria-pressed="false"]:visible'))}
+const expectedStyles=[['body','background-color','rgb(239, 246, 255)'],['main','max-width','1100px'],['main','padding-top','24px'],['[data-testid=cta]','background-color','rgb(37, 99, 235)'],['[data-testid=cta]','color','rgb(255, 255, 255)'],['[data-feature=tasks]','background-color','rgb(255, 255, 255)']].map(([selector,property,value])=>({selector,property,value}))
+for(const property of ['padding-right','padding-bottom','padding-left'])expectedStyles.push({selector:'main',property,value:'24px'})
+for(const feature of ['execution','reports'])expectedStyles.push({selector:'[data-feature='+feature+']',property:'background-color',value:'rgb(255, 255, 255)'})
+const task={id:'DESIGN-L2-002',name:'产品落地页与演示定价切换',version:2,module:'design',difficulty:'L2',critical:true,coverage:{primary_capability:'responsive-product-landing-page',framework:'html-css-js',language:'html',family:'internal-product-landing-billing-v2',source_id:'internal-product-landing-v2'},input:{prompt:`创建可离线打开的OctoAgent演示平台index.html，仅用内联HTML/CSS/JS，不依赖网络。中文页面，浏览器标题为OctoAgent 演示平台。
+提供唯一h1“把任务、执行与报告串起来”；#intro段落包含“版本化任务”“真实 Agent 执行”“可追溯报告”。主导航nav的aria-label为主导航，两个可见链接核心特性/#features与演示定价/#pricing；data-testid=cta的“查看演示方案”链接指向#pricing。
+#features标题核心特性，下有三个可见卡片：data-feature=tasks标题版本化任务/说明冻结输入与验收规则。；execution标题真实执行/说明收集产物与运行轨迹。；reports标题可追溯报告/说明保留历史与比较证据。。
+#pricing标题演示定价，说明须包含“虚构演示价格”“不代表实际收费”。基础版价格data-testid=free-price为纯数字0；团队版data-testid=team-price默认纯数字24，price-unit为元/月，billing-note为按月支付24元。两个button名称按月/按年，aria-pressed表示选中。
+点击按年后团队价格240、单位元/年、说明按年支付240元；再按月恢复默认。基础版/团队版使用h3标题。
+样式：body背景#eff6ff，main宽度自适应且max-width 1100px、四边内边距24px，所有特性卡片白底；cta蓝色背景#2563eb白字。文本和控件清楚可见，适配390/1440宽度，无横向溢出；不能仅将要求文字放在注释或隐藏节点。`},execution:{mode:'api',repeat:1,timeout_seconds:300,max_infra_retries:0,interaction:'single-turn'},budget:{tokens:100000,target_duration_seconds:180},expected:{artifact_type:'html',entry_file:'index.html',required_outputs:['index.html']},evaluators:[
+{key:'render',evaluator_id:'render-check',params:{path:'index.html',viewports},metric_id:'Q05',weight:1,is_required:true},
+{key:'content',evaluator_id:'browser-assert',params:{path:'index.html',viewports,timeoutMs:1200,steps:content},metric_id:'Q01',weight:1,is_required:true},
+{key:'billing',evaluator_id:'browser-assert',params:{path:'index.html',viewports,timeoutMs:1200,steps:billing},metric_id:'Q02',weight:1,is_required:true},
+{key:'design_contract',evaluator_id:'design-system-check',params:{path:'index.html',viewports,expectedStyles},metric_id:'Q03',weight:1,is_required:true},
+{key:'responsive',evaluator_id:'responsive-check',params:{path:'index.html',viewports},metric_id:'Q05',weight:1,is_required:true}],scoring:{profile:'default-v1',pass_score:70,evidence_coverage_required:true}}
+// This one-time migration is retained as history; subsequent contract refinements are recorded in CP072.
+writeFileSync(file,JSON.stringify(task,null,2)+'\n');manifest.entries.push({taskId:task.id,version:2,definition:'dev/design-DESIGN-L2-002.yaml',definitionSha256:sha(readFileSync(file)),classification:'project-authored-interactive-landing-page',author:'Codex AI, user-delegated',upstream:{kind:'local-prior-definition',taskId:task.id,version:1},family:task.coverage.family,publicationStatus:'draft',businessReviewer:null,licenseReview:'Internal project-authored page and fictional demonstration prices; no external copied assets',limitations:['Explicit visual conformance is not a beauty score','Fictional demonstration prices do not describe real OctoAgent pricing','Old v1 experiments remain frozen']});writeFileSync(manifestFile,JSON.stringify(manifest,null,2)+'\n')
+console.log('Archived v1 and wrote landing page v2')

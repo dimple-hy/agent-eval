@@ -2,6 +2,7 @@ import axios from 'axios'
 import { ElMessage } from 'element-plus'
 import { asList, asTotal } from './utils/normalize'
 import type {
+  PreflightResult,
   AgentConfig,
   CompareResult,
   CreateAgentInput,
@@ -86,6 +87,20 @@ async function list<T>(url: string, params?: Record<string, unknown>): Promise<L
 }
 
 export const api = {
+  createLibraryTask:(yaml:string,id:string,assets:Array<{path:string;base64:string}>)=>request('/benchmarks/import',{method:'post',data:{source:{id:'local-authoring-v1',repository:'https://github.com/dimple-hy/agent-eval',revision:'v1',license:'internal',mode:'internal'},taskSetId:'custom',tasks:[{yaml,originalId:id,family:id,assets}]}}),
+  taskDefinition: (data:{yaml?:string;definition?:unknown}) => request<{definition:Record<string,unknown>;yaml:string}>('/tasks/definition',{method:'post',data}),
+  cloneExperiment: (id:string,strategy:'snapshot'|'latest') => request<{experiment:Experiment}>('/experiments/'+id+'/clone',{method:'post',data:{strategy}}).then(r=>r.experiment),
+  retest: (id:string,expectedUpdatedAt:number,agentConfigId?:string) => request<{experiment:Experiment}>('/regressions/'+id+'/retest',{method:'post',data:{expectedUpdatedAt,agentConfigId}}),
+  validateTask: (yaml: string) => request<{ok: boolean; errors?: string[]}>('/tasks/validate', {method: 'post', data: {yaml}}),
+  preflight: (data: CreateExperimentInput) => request<PreflightResult>('/experiments/preflight', {method: 'post', data}),
+  review: (id: string, data: {reviewer: string; reason: string; verdict: string; evidenceId: string}) => request<{id: string}>('/evaluation-runs/' + id + '/reviews', {method: 'post', data}),
+  runEvidence: (id: string) => request<{verdict: string; score: number | null; coverage: number; formal?:boolean; experimentMode?:string; policyHash?:string; explanation?:{formula:string;scope:string;reasons:Array<{code:string;message:string;action:string}>;metrics:Array<{metricId:string;weight:number;rating:number;coverage:string}>}; review?: {reviewer:string;reason:string;verdict:string}; records: Array<{key: string; evaluation: {status: string; error?: string}; evidence: Array<{id: string; type: string; ref: string; content?: unknown}>}>}>('/evaluation-runs/' + id),
+  freezeBaseline: (experimentId: string, variantId: string) => request<{id: string}>('/baselines', {method: 'post', data: {experimentId, variantId}}),
+  confirmRegression: (baselineId: string, candidateId: string, reason: string) => request<{id: string}>('/regressions', {method: 'post', data: {baselineId, candidateId, reason}}),
+  baselines: () => list<{id: string; name: string}>('/baselines'),
+  updateRegression: (id: string, body: unknown) => request('/regressions/' + id, {method: 'patch', data: body}),
+  regressions: () => request<{items:Array<{status: string; updated_at: number; id: string; task_id: string; task_version: number; reason: string; baseline_run: string; candidate_run: string}>;links:Array<{regression_id:string;experiment_id:string}>}>('/regressions'),
+
   health: () => request<Health>('/health'),
   selfcheck: () => request<SelfCheck>('/selfcheck'),
   meta: () => request<Meta>('/meta'),
@@ -95,7 +110,7 @@ export const api = {
   taskDetail: (id: string) => request<unknown>(`/tasks/${id}`),
   taskYaml: (id: string, version?: number) =>
     request<{ id: string; version: number; yaml: string }>(`/tasks/${id}/yaml${version ? `?version=${version}` : ''}`),
-  updateTask: (id: string, yaml: string) => request<{ task: TaskVersion; version: number }>(`/tasks/${id}`, { method: 'put', data: { yaml } }),
+  updateTask: (id: string, yaml: string, assets?:Array<{path:string;base64:string}>) => request<{ task: TaskVersion; version: number }>(`/tasks/${id}`, { method: 'put', data: { yaml, assets } }),
   importTasks: (body: TaskImportBody) => request<TaskImportResult>('/tasks/import', { method: 'post', data: body }),
 
   agents: () => list<AgentConfig>('/agents'),
@@ -109,14 +124,14 @@ export const api = {
 
   experiments: () => list<Experiment>('/experiments'),
   experiment: (id: string) => request<unknown>(`/experiments/${id}`),
-  createExperiment: (body: CreateExperimentInput) => request<Experiment>('/experiments', { method: 'post', data: body }),
+  createExperiment: (body: CreateExperimentInput) => request<{experiment: Experiment}>('/experiments', { method: 'post', data: body }).then(result => result.experiment),
   startExperiment: (id: string) => request<unknown>(`/experiments/${id}/start`, { method: 'post' }),
   stopExperiment: (id: string) => request<unknown>(`/experiments/${id}/stop`, { method: 'post' }),
 
   trials: (params?: Record<string, unknown>) => list<Trial>('/trials', params),
   trial: (id: string) => request<unknown>(`/trials/${id}`),
   abortTrial: (id: string) => request<unknown>(`/trials/${id}/abort`, { method: 'post' }),
-  reevaluate: (id: string) => request<unknown>(`/trials/${id}/reevaluate`, { method: 'post' }),
+  reevaluate: (id: string, mode: 'recompute' | 'judge' = 'judge') => request<unknown>(`/trials/${id}/reevaluate`, { method: 'post', data: {mode} }),
 
   evaluations: (params?: Record<string, unknown>) => list<Evaluation>('/evaluations', params),
 

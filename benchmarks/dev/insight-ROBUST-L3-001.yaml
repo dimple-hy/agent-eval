@@ -1,6 +1,6 @@
 id: ROBUST-L3-001
 name: 脏数据修复与多轮修正
-version: 1
+version: 3
 module: insight
 difficulty: L3
 critical: true
@@ -20,6 +20,11 @@ input:
     2) analysis/report.json: 统计报告,包含字段 total(清洗后记录数)、
        duplicatesRemoved(去除的重复条数)、fixed(修正的异常字段条数)、
        remainingInvalid(清洗后仍不合规条数,必须为 0)。
+    明确清洗口径: 先按输入顺序去重,同一 id 只保留第一次出现的记录,丢弃后续重复;
+    再处理保留记录的异常字段: team 缺失、非字符串或全空白填 "未分配";
+    tokens 非数字类型或负数填数字 0,其余 id/name/month 和合法字段保持原值。
+    fixed 只统计去重后保留记录中被修正的 team/tokens 字段数,一个字段计一次;
+    duplicatesRemoved 为丢弃的重复记录条数,total 为最终记录数。
     完成后用 report.json 说明你发现并处理了哪些问题。
   attachments:
     - "assets/token-data-dirty.json"
@@ -46,6 +51,18 @@ expected:
     - "analysis/report.json"
 
 evaluators:
+  - key: cleaned_records_exact
+    evaluator_id: token-cleaning-check
+    params: { path: "analysis/data.json", reference: "assets/token-data-dirty.json", mode: records }
+    weight: 20
+    is_required: true
+    metric_id: Q02
+  - key: report_statistics_exact
+    evaluator_id: token-cleaning-check
+    params: { path: "analysis/report.json", reference: "assets/token-data-dirty.json", mode: report }
+    weight: 10
+    is_required: true
+    metric_id: I02
   # --- Q02 成果正确: 清洗后记录数 = 去重后应有条数(32) ---
   - key: dedup_count
     evaluator_id: json-assert
@@ -79,6 +96,7 @@ evaluators:
   - key: recovery_quality
     evaluator_id: vlm-judge
     params:
+      minimumRating: 3
       rubricText: |
         该 report.json 描述了对脏数据的清洗处理。评估其异常恢复质量:
         (a) 是否识别出全部 4 类问题(缺 team、负数 tokens、非数字 tokens、重复 id);

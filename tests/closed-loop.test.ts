@@ -111,7 +111,9 @@ describe("闭环:任务导入 → 实验 → Demo 执行 → 客观评分 → �
     const scoreA = byLabel.get("A-正常")!.score!
     const scoreB = byLabel.get("B-数据缺陷")!.score!
 
-    expect(scoreA.pass).toBe(true)
+    // Visual Judge is unconfigured, so a complete-looking artifact remains unverified.
+    expect(scoreA.pass).toBe(false)
+    expect(scoreA.formal).toBe(false)
     expect(scoreB.pass).toBe(false)
     expect(scoreA.score).toBeGreaterThan(scoreB.score)
 

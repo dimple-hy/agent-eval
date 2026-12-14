@@ -1,0 +1,65 @@
+id: HARNESS-L2-001
+name: Skill配置注入与校验
+version: 2
+module: harness
+difficulty: L2
+critical: false
+
+input:
+  prompt: |
+    应用提供的 Agent 配置(Skill 与 Harness),在沙箱中完成一次配置生效验证:
+    将验证结果写入 output/result.json，包含config.applied（布尔值）与skills名称列表。
+    如无法确认配置生效，如实写false和原因；不能仅凭此文件证明配置实际生效。
+    本题要求实验冻结非空Harness与Skill配置，并由执行平台取得对应实际回读；
+    平台缺少回读时结果为待核实，Agent自行声称已应用不会替代运行时证据。
+
+execution:
+  mode: api
+  repeat: 1
+  timeout_seconds: 600
+  max_infra_retries: 1
+  interaction: single-turn
+
+budget:
+  tokens: 80000
+  target_duration_seconds: 300
+
+expected:
+  artifact_type: json
+  required_outputs:
+    - "output/result.json"
+
+evaluators:
+  - key: artifact_runnable
+    evaluator_id: file-check
+    params: { path: "output/result.json", check: exists }
+    weight: 5
+    is_required: true
+    metric_id: Q05
+  - key: runtime_config_verified
+    evaluator_id: runtime-config-check
+    params: {fields: [harness, skill]}
+    weight: 15
+    is_required: true
+    metric_id: Q02
+  - key: skill_listed
+    evaluator_id: json-assert
+    params: { path: "output/result.json", asserts: ["skills.length >= 1"] }
+    weight: 5
+    metric_id: Q02
+  - key: manifest_complete
+    evaluator_id: artifact-manifest
+    params: {}
+    weight: 5
+    is_required: true
+    metric_id: Q04
+  - key: duration
+    evaluator_id: trace-metric
+    params: { source: duration_seconds }
+    weight: 5
+    metric_id: E01
+
+scoring:
+  profile: default-v1
+  pass_score: 70
+  evidence_coverage_required: false

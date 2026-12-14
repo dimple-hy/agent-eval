@@ -1,0 +1,168 @@
+{
+  "id": "MW-AUTOCOMPLETE-001",
+  "name": "前缀建议与键盘选择",
+  "version": 1,
+  "module": "design",
+  "difficulty": "L2",
+  "input": {
+    "prompt": "创建离线目的地自动补全页面index.html。城市固定依次为北京、北海、南京、南宁。名称为目的地的input role=combobox，根据非空输入前缀即时过滤（不能按包含匹配），role=listbox内每个候选为role=option；空输入隐藏候选，无匹配可见data-testid=empty显示没有匹配城市。点击候选或ArrowDown选中候选再Enter均填回输入并隐藏候选。确认目的地按钮在输入为四城之一时，role=alert显示目的地已确认：城市名；否则显示请从候选城市中选择。 页面需中文标题和清楚可见的标签、控件与反馈，适配390/1440宽度且无水平溢出；仅交付内联样式/脚本的index.html，不依赖网络。"
+  },
+  "execution": {
+    "mode": "api",
+    "interaction": "single-turn",
+    "timeout_seconds": 300,
+    "max_infra_retries": 0
+  },
+  "budget": {
+    "tokens": 60000,
+    "target_duration_seconds": 180
+  },
+  "expected": {
+    "entry_file": "index.html",
+    "required_outputs": [
+      "index.html"
+    ]
+  },
+  "evaluators": [
+    {
+      "key": "render",
+      "evaluator_id": "render-check",
+      "metric_id": "Q05",
+      "is_required": true,
+      "params": {
+        "path": "index.html"
+      }
+    },
+    {
+      "key": "interaction",
+      "evaluator_id": "browser-assert",
+      "metric_id": "Q02",
+      "is_required": true,
+      "params": {
+        "path": "index.html",
+        "steps": [
+          {
+            "action": "fill",
+            "selector": "input[role=combobox]",
+            "value": "北"
+          },
+          {
+            "action": "count",
+            "selector": "[role=option]:visible",
+            "count": 2
+          },
+          {
+            "action": "press",
+            "role": "combobox",
+            "name": "目的地",
+            "value": "ArrowDown"
+          },
+          {
+            "action": "press",
+            "role": "combobox",
+            "name": "目的地",
+            "value": "Enter"
+          },
+          {
+            "action": "value",
+            "role": "combobox",
+            "name": "目的地",
+            "value": "北京"
+          },
+          {
+            "action": "hidden",
+            "selector": "[role=listbox]"
+          },
+          {
+            "action": "click",
+            "role": "button",
+            "name": "确认目的地"
+          },
+          {
+            "action": "count",
+            "selector": "[role=alert]:visible:text-is(\"目的地已确认：北京\")",
+            "count": 1
+          },
+          {
+            "action": "fill",
+            "selector": "input[role=combobox]",
+            "value": "京"
+          },
+          {
+            "action": "count",
+            "selector": "[role=option]:visible",
+            "count": 0
+          },
+          {
+            "action": "count",
+            "selector": "[data-testid=empty]:visible:text-is(\"没有匹配城市\")",
+            "count": 1
+          },
+          {
+            "action": "click",
+            "role": "button",
+            "name": "确认目的地"
+          },
+          {
+            "action": "count",
+            "selector": "[role=alert]:visible:text-is(\"请从候选城市中选择\")",
+            "count": 1
+          },
+          {
+            "action": "fill",
+            "selector": "input[role=combobox]",
+            "value": "南"
+          },
+          {
+            "action": "click",
+            "selector": "[role=option]:text-is(\"南宁\")"
+          },
+          {
+            "action": "click",
+            "role": "button",
+            "name": "确认目的地"
+          },
+          {
+            "action": "count",
+            "selector": "[role=alert]:visible:text-is(\"目的地已确认：南宁\")",
+            "count": 1
+          },
+          {
+            "action": "fill",
+            "selector": "input[role=combobox]",
+            "value": ""
+          },
+          {
+            "action": "count",
+            "selector": "[role=option]:visible",
+            "count": 0
+          }
+        ]
+      }
+    },
+    {
+      "key": "responsive",
+      "evaluator_id": "responsive-check",
+      "metric_id": "Q03",
+      "is_required": true,
+      "params": {
+        "path": "index.html",
+        "viewports": [
+          {
+            "width": 1440,
+            "height": 900
+          },
+          {
+            "width": 390,
+            "height": 844
+          }
+        ]
+      }
+    }
+  ],
+  "scoring": {
+    "profile": "default-v1",
+    "pass_score": 75,
+    "evidence_coverage_required": true
+  }
+}

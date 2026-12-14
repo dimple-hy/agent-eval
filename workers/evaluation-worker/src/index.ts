@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto"
 import type {
   Evaluation,
   EvaluationPorts,
+  CriterionEvaluation,
   EvaluationResult,
   Evidence,
   Observation,
@@ -24,7 +25,17 @@ export interface EvaluationWorker {
 export function createEvaluationWorker(opts: EvaluationWorkerOptions): EvaluationWorker {
   const log = opts.logger ?? (() => {})
 
+  const running = new Map<string, Promise<void>>()
+
   async function runTrial(trialId: string): Promise<void> {
+    const current = running.get(trialId)
+    if (current) return current
+    const pending = evaluateTrial(trialId)
+    running.set(trialId, pending)
+    try { await pending } finally { running.delete(trialId) }
+  }
+
+  async function evaluateTrial(trialId: string): Promise<void> {
     const bundle = await opts.ports.loadEvaluationBundle(trialId)
     if (!bundle) {
       log("evaluation: trial 不存在,跳过", { trialId })
@@ -32,7 +43,7 @@ export function createEvaluationWorker(opts: EvaluationWorkerOptions): Evaluatio
     }
     log("evaluation: 开始", { trialId, criteria: bundle.task.evaluators.length })
 
-    await opts.ports.clearTrialEvaluationData(trialId)
+    const records: CriterionEvaluation[] = []
 
     const allObservations: Observation[] = []
     const skippedMetrics: string[] = []
@@ -54,7 +65,7 @@ export function createEvaluationWorker(opts: EvaluationWorkerOptions): Evaluatio
         evaluation.finishedAt = Date.now()
         evaluation.error = `未知评价器: ${criterion.evaluatorId}`
         if (criterion.metricId) skippedMetrics.push(criterion.metricId)
-        await opts.ports.saveEvaluation({
+        records.push({ key: criterion.key, required: criterion.isRequired,
           evaluation,
           observations: [],
           evidence: [
@@ -79,8 +90,10 @@ export function createEvaluationWorker(opts: EvaluationWorkerOptions): Evaluatio
           criterion,
           artifacts: bundle.artifacts,
           trace: bundle.trace,
+          observedTokens: bundle.observedTokens,
           sessionExport: undefined,
           readArtifact,
+          saveEvidence: (name, bytes, mime) => opts.ports.saveEvidence(trialId, name, bytes, mime),
         })
 
         const observations: Observation[] = result.observations.map((o) => ({
@@ -105,7 +118,7 @@ export function createEvaluationWorker(opts: EvaluationWorkerOptions): Evaluatio
 
         evaluation.status = result.status
         evaluation.finishedAt = Date.now()
-        await opts.ports.saveEvaluation({ evaluation, observations, evidence })
+        records.push({ key: criterion.key, required: criterion.isRequired, evaluation, observations, evidence })
         allObservations.push(...observations)
         if (result.status === "skipped" && criterion.metricId) skippedMetrics.push(criterion.metricId)
       } catch (err) {
@@ -113,7 +126,7 @@ export function createEvaluationWorker(opts: EvaluationWorkerOptions): Evaluatio
         evaluation.finishedAt = Date.now()
         evaluation.error = String(err)
         if (criterion.metricId) skippedMetrics.push(criterion.metricId)
-        await opts.ports.saveEvaluation({
+        records.push({ key: criterion.key, required: criterion.isRequired,
           evaluation,
           observations: [],
           evidence: [
@@ -137,15 +150,13 @@ export function createEvaluationWorker(opts: EvaluationWorkerOptions): Evaluatio
       scorerVersion: `${bundle.profile.id}@${bundle.profile.version}`,
     })
 
-    await opts.ports.saveScores(trialId, summary)
-    await opts.ports.markEvaluated(trialId, Date.now())
+    await opts.ports.publishEvaluation(trialId, records, summary)
     await opts.ports.onTrialSettled(trialId)
     log("evaluation: 完成", {
       trialId,
-      score: summary.score.toFixed(1),
-      formal: summary.formal,
-      coverage: (summary.coverageRate * 100).toFixed(0),
-      pass: summary.pass,
+      referenceScore: summary.score.toFixed(1),
+      referenceCoverage: (summary.coverageRate * 100).toFixed(0),
+      published: true,
     })
   }
 

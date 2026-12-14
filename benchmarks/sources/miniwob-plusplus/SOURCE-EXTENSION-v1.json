@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "repository": "https://github.com/Farama-Foundation/MiniWoB-plusplus",
+  "revision": "63ef788082fc5f51bd8f134ff8135831f6621457",
+  "retrievedAt": "2026-12-11T08:24:46.061Z",
+  "retrieval": "GitHub connector fetch_file; transient read errors retried, exact Git blobs verified",
+  "license": "MIT",
+  "files": [
+    {
+      "path": "LICENSE",
+      "upstreamPath": "LICENSE",
+      "blob": "75494c6902bfbad33d925ac637b1d9e59ededa87",
+      "sha256": "fd6529fb8f648d4130fd969e3d7fc740c9992a0bd94a1998f52555a873311511",
+      "size": 1222
+    },
+    {
+      "path": "enter-date.html.txt",
+      "upstreamPath": "miniwob/html/miniwob/enter-date.html",
+      "blob": "ed11dcf028720ad82678b0c2d4535c086bc271a0",
+      "sha256": "30d9ed7f57bb33df2331b23307d1a10adc44f605da188061046e18900091eea9",
+      "size": 1573
+    },
+    {
+      "path": "use-autocomplete.html.txt",
+      "upstreamPath": "miniwob/html/miniwob/use-autocomplete.html",
+      "blob": "8293aeda26947a4af16147957520285f12571927",
+      "sha256": "adae9f156209bde36c9ab134d7c06efecb2567921ce4d3a7cb6d203d11b6195f",
+      "size": 2252
+    },
+    {
+      "path": "book-flight-nodelay.html.txt",
+      "upstreamPath": "miniwob/html/miniwob/book-flight-nodelay.html",
+      "blob": "06513896e24bdda22381891ee2c85c194e83e240",
+      "sha256": "2385f31793c9ae4bb63b44ad376b39da49187fe152161bee3a8b5a2701c2ec54",
+      "size": 12789
+    },
+    {
+      "path": "choose-list.html.txt",
+      "upstreamPath": "miniwob/html/miniwob/choose-list.html",
+      "blob": "654715e9a518b4aebcbe59d81b6be8c90982f157",
+      "sha256": "ecf216009d4a0dda4d8beab574d03c2919ee6d44f7b9c6e850e26f3d8abe9586",
+      "size": 1540
+    }
+  ],
+  "scope": "Source archive only; dependencies not executed or bundled; never Agent input"
+}

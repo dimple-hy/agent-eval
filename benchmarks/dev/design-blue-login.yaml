@@ -1,0 +1,35 @@
+id: DESIGN-LOGIN-L2-001
+name: 蓝色登录界面
+version: 1
+module: design
+difficulty: L2
+input:
+  prompt: |
+    生成蓝色主题的中文登录页，交付 index.html。页面包含邮箱、密码和登录按钮。
+    空邮箱提交时给出提示，合法输入后显示本地演示成功状态。不要向外部服务发送凭据。
+execution:
+  mode: api
+  repeat: 1
+  timeout_seconds: 300
+  max_infra_retries: 1
+  interaction: single-turn
+budget: {tokens: 50000, target_duration_seconds: 180}
+expected:
+  entry_file: index.html
+  required_outputs: [index.html]
+evaluators:
+  - key: entry
+    evaluator_id: file-check
+    metric_id: Q05
+    is_required: true
+    params: {path: index.html, check: exists}
+  - key: password_field
+    evaluator_id: text-assert
+    metric_id: Q02
+    is_required: true
+    params: {path: index.html, contains: password}
+  - key: layout
+    evaluator_id: vlm-judge
+    metric_id: Q03
+    params: {rubric: rubrics/design-quality.md}
+scoring: {profile: design-v1, pass_score: 70, evidence_coverage_required: true}

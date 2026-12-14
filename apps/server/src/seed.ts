@@ -86,7 +86,7 @@ export function seedDatabase(input: SeedInput): {
     out.agents = db.listAgentConfigs().length
   }
 
-  if (config.autoSeedTasks && db.listTaskVersions().length === 0) {
+  if (config.autoSeedTasks) {
     const { loaded, errors } = loadTasksInDir(config.benchmarksDir, { assetRoot: config.benchmarksDir })
     const setIds = new Set<string>()
     for (const item of loaded) {

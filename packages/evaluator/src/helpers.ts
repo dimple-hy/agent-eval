@@ -4,6 +4,7 @@ import type {
   EvaluatorInput,
   ObservationScale,
 } from "@octoagent-eval/protocol"
+import {SCRIPTED_CHECKPOINT_PREFIX} from '@octoagent-eval/protocol'
 
 export function normalizePath(p: string): string {
   return p.replace(/^\.?\//, "").replace(/^workspace\//, "")
@@ -13,7 +14,7 @@ export function findArtifact(artifacts: Artifact[], path: string): Artifact | un
   const target = normalizePath(path)
   return (
     artifacts.find((a) => normalizePath(a.path) === target) ??
-    artifacts.find((a) => normalizePath(a.path).endsWith(`/${target}`))
+    artifacts.find((a) => !normalizePath(a.path).startsWith(SCRIPTED_CHECKPOINT_PREFIX)&&normalizePath(a.path).endsWith(`/${target}`))
   )
 }
 

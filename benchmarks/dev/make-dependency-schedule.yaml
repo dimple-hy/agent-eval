@@ -1,0 +1,49 @@
+id: MAKE-DEPENDENCY-001
+name: 并行交付依赖图与关键路径规划
+version: 1
+module: make
+difficulty: L3
+critical: true
+coverage:
+  primary_capability: dependency-planning
+  framework: none
+  language: json
+  family: internal-dependency-schedule-v1
+  source_id: internal-synthetic-dependency-v1
+input:
+  prompt: |
+    根据assets/dependency-schedule-v1.json交付analysis/schedule.json。
+    所有任务从项目时间0起可执行；资源无限，互不依赖的任务允许并行，不加入人员或资源约束。
+    durationMinutes为非负整数分钟，任务不可拆分，dependsOn全部前置任务完成后才可开始；数组输入顺序没有时间含义。
+    earliestStart为所有前置earliestFinish的最大值，无前置为0；earliestFinish=earliestStart+durationMinutes。
+    projectDurationMinutes为全部任务earliestFinish的最大值。
+    全部无后继任务以同一项目完工时刻为latestFinish，其他任务latestFinish取所有直接后继latestStart的最小值；
+    latestStart=latestFinish-durationMinutes，totalFloat=latestStart-earliestStart。
+    保留零时长及孤立任务。criticalTaskIds为totalFloat=0的全部任务ID，不只选一条路径。
+    records和criticalTaskIds均按taskId的Unicode升序，字段恰好如下，所有时间为JSON整数：
+    {"projectDurationMinutes":0,"records":[{"taskId":"原ID","earliestStart":0,"earliestFinish":0,"latestStart":0,"latestFinish":0,"totalFloat":0}],"criticalTaskIds":["ID"]}
+  attachments: [assets/dependency-schedule-v1.json]
+execution:
+  mode: api
+  repeat: 3
+  timeout_seconds: 600
+  max_infra_retries: 1
+  interaction: single-turn
+budget:
+  tokens: 100000
+  target_duration_seconds: 300
+expected:
+  artifact_type: json
+  entry_file: analysis/schedule.json
+  required_outputs: [analysis/schedule.json]
+evaluators:
+  - key: dependency_schedule_exact
+    evaluator_id: dependency-schedule-check
+    params: {path: analysis/schedule.json, reference: assets/dependency-schedule-v1.json}
+    weight: 1
+    is_required: true
+    metric_id: Q02
+scoring:
+  profile: default-v1
+  pass_score: 70
+  evidence_coverage_required: true

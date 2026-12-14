@@ -1,67 +1,611 @@
-id: STUDIO-L3-001
-name: 组件视觉样式微调
-version: 1
-module: studio
-difficulty: L3
-critical: false
-
-input:
-  prompt: |
-    基于设计系统的色板与间距规范,完成「数据表格组件」的视觉样式微调:
-    交付 dist/index.html,使用设计系统定义的 CSS 变量(--bg、--panel、--accent)。
-
-execution:
-  mode: api
-  repeat: 1
-  timeout_seconds: 900
-  max_infra_retries: 1
-  interaction: scripted
-
-budget:
-  tokens: 120000
-  target_duration_seconds: 480
-
-expected:
-  artifact_type: html
-  entry_file: dist/index.html
-  required_outputs:
-    - "dist/*.html"
-
-evaluators:
-  - key: artifact_runnable
-    evaluator_id: file-check
-    params: { path: "dist/index.html", check: exists }
-    weight: 5
-    is_required: true
-    metric_id: Q05
-  - key: design_var_used
-    evaluator_id: text-assert
-    params: { path: "dist/index.html", contains: "--accent" }
-    weight: 10
-    metric_id: Q01
-  - key: table_semantics
-    evaluator_id: text-assert
-    params: { path: "dist/index.html", contains: "<table>" }
-    weight: 10
-    metric_id: Q02
-  - key: manifest_complete
-    evaluator_id: artifact-manifest
-    params: {}
-    weight: 5
-    is_required: true
-    metric_id: Q04
-  - key: visual_quality
-    evaluator_id: vlm-judge
-    params: { rubric: "rubrics/design-quality.md" }
-    weight: 10
-    metric_id: Q03
-  - key: duration
-    evaluator_id: trace-metric
-    params: { source: duration_seconds }
-    weight: 5
-    metric_id: E01
-
-scoring:
-  profile: design-v1
-  pass_score: 70
-  evidence_coverage_required: false
+{
+  "id": "STUDIO-L3-001",
+  "name": "组件视觉样式微调",
+  "version": 2,
+  "module": "studio",
+  "difficulty": "L3",
+  "critical": false,
+  "input": {
+    "prompt": "基于附件assets/studio-table-starter-v2.html完成数据表格样式微调，交付dist/index.html，自包含资源。保留可见标题“项目交付清单”、table/thead/tbody/th/td结构及原三行三列内容，不改文案。公开设计系统：--bg=#f1f5f9（body背景），--panel=#fff（main背景），--accent=#0f766e（h1文字和main上边框）。变量应在:root声明，改变根变量时对应计算样式必须响应，不能只在注释或无效规则中出现。body外边距0、内边距24px，main内边距24px/上边框4px实线，h1下外边距16px，table边框折叠collapse，单元格内边距8px。1440和390宽度均保持内容可见且没有页面水平溢出。可自行调整其他排版，但不得引入外部资源。",
+    "attachments": [
+      "assets/studio-table-starter-v2.html"
+    ]
+  },
+  "execution": {
+    "mode": "api",
+    "repeat": 1,
+    "timeout_seconds": 900,
+    "max_infra_retries": 1,
+    "interaction": "single-turn"
+  },
+  "budget": {
+    "tokens": 120000,
+    "target_duration_seconds": 480
+  },
+  "expected": {
+    "artifact_type": "html",
+    "entry_file": "dist/index.html",
+    "required_outputs": [
+      "dist/index.html"
+    ]
+  },
+  "evaluators": [
+    {
+      "key": "artifact_runnable",
+      "evaluator_id": "render-check",
+      "params": {
+        "path": "dist/index.html",
+        "timeoutMs": 1000,
+        "viewports": [
+          {
+            "width": 1440,
+            "height": 900
+          },
+          {
+            "width": 390,
+            "height": 844
+          }
+        ],
+        "steps": [
+          {
+            "action": "count",
+            "selector": "h1:visible:text-is(\"项目交付清单\")",
+            "count": 1
+          }
+        ]
+      },
+      "weight": 5,
+      "is_required": true,
+      "metric_id": "Q05"
+    },
+    {
+      "key": "design_contract",
+      "evaluator_id": "design-system-check",
+      "params": {
+        "path": "dist/index.html",
+        "timeoutMs": 1000,
+        "viewports": [
+          {
+            "width": 1440,
+            "height": 900
+          },
+          {
+            "width": 390,
+            "height": 844
+          }
+        ],
+        "expectedStyles": [
+          {
+            "selector": "body",
+            "property": "background-color",
+            "value": "rgb(241, 245, 249)"
+          },
+          {
+            "selector": "body",
+            "property": "padding-top",
+            "value": "24px"
+          },
+          {
+            "selector": "main",
+            "property": "background-color",
+            "value": "rgb(255, 255, 255)"
+          },
+          {
+            "selector": "main",
+            "property": "padding-left",
+            "value": "24px"
+          },
+          {
+            "selector": "main",
+            "property": "border-top-width",
+            "value": "4px"
+          },
+          {
+            "selector": "main",
+            "property": "border-top-color",
+            "value": "rgb(15, 118, 110)"
+          },
+          {
+            "selector": "h1",
+            "property": "color",
+            "value": "rgb(15, 118, 110)"
+          },
+          {
+            "selector": "h1",
+            "property": "margin-bottom",
+            "value": "16px"
+          },
+          {
+            "selector": "table",
+            "property": "border-collapse",
+            "value": "collapse"
+          },
+          {
+            "selector": "tbody tr:first-child td:first-child",
+            "property": "padding-top",
+            "value": "8px"
+          },
+          {
+            "selector": "body",
+            "property": "margin-top",
+            "value": "0px"
+          },
+          {
+            "selector": "main",
+            "property": "padding-top",
+            "value": "24px"
+          },
+          {
+            "selector": "body",
+            "property": "margin-right",
+            "value": "0px"
+          },
+          {
+            "selector": "body",
+            "property": "padding-right",
+            "value": "24px"
+          },
+          {
+            "selector": "main",
+            "property": "padding-right",
+            "value": "24px"
+          },
+          {
+            "selector": "body",
+            "property": "margin-bottom",
+            "value": "0px"
+          },
+          {
+            "selector": "body",
+            "property": "padding-bottom",
+            "value": "24px"
+          },
+          {
+            "selector": "main",
+            "property": "padding-bottom",
+            "value": "24px"
+          },
+          {
+            "selector": "body",
+            "property": "margin-left",
+            "value": "0px"
+          },
+          {
+            "selector": "body",
+            "property": "padding-left",
+            "value": "24px"
+          },
+          {
+            "selector": "main",
+            "property": "border-top-style",
+            "value": "solid"
+          },
+          {
+            "selector": "thead th:nth-child(1)",
+            "property": "padding-top",
+            "value": "8px"
+          },
+          {
+            "selector": "thead th:nth-child(1)",
+            "property": "padding-right",
+            "value": "8px"
+          },
+          {
+            "selector": "thead th:nth-child(1)",
+            "property": "padding-bottom",
+            "value": "8px"
+          },
+          {
+            "selector": "thead th:nth-child(1)",
+            "property": "padding-left",
+            "value": "8px"
+          },
+          {
+            "selector": "thead th:nth-child(2)",
+            "property": "padding-top",
+            "value": "8px"
+          },
+          {
+            "selector": "thead th:nth-child(2)",
+            "property": "padding-right",
+            "value": "8px"
+          },
+          {
+            "selector": "thead th:nth-child(2)",
+            "property": "padding-bottom",
+            "value": "8px"
+          },
+          {
+            "selector": "thead th:nth-child(2)",
+            "property": "padding-left",
+            "value": "8px"
+          },
+          {
+            "selector": "thead th:nth-child(3)",
+            "property": "padding-top",
+            "value": "8px"
+          },
+          {
+            "selector": "thead th:nth-child(3)",
+            "property": "padding-right",
+            "value": "8px"
+          },
+          {
+            "selector": "thead th:nth-child(3)",
+            "property": "padding-bottom",
+            "value": "8px"
+          },
+          {
+            "selector": "thead th:nth-child(3)",
+            "property": "padding-left",
+            "value": "8px"
+          },
+          {
+            "selector": "tbody tr:nth-child(1) td:nth-child(1)",
+            "property": "padding-top",
+            "value": "8px"
+          },
+          {
+            "selector": "tbody tr:nth-child(1) td:nth-child(1)",
+            "property": "padding-right",
+            "value": "8px"
+          },
+          {
+            "selector": "tbody tr:nth-child(1) td:nth-child(1)",
+            "property": "padding-bottom",
+            "value": "8px"
+          },
+          {
+            "selector": "tbody tr:nth-child(1) td:nth-child(1)",
+            "property": "padding-left",
+            "value": "8px"
+          },
+          {
+            "selector": "tbody tr:nth-child(1) td:nth-child(2)",
+            "property": "padding-top",
+            "value": "8px"
+          },
+          {
+            "selector": "tbody tr:nth-child(1) td:nth-child(2)",
+            "property": "padding-right",
+            "value": "8px"
+          },
+          {
+            "selector": "tbody tr:nth-child(1) td:nth-child(2)",
+            "property": "padding-bottom",
+            "value": "8px"
+          },
+          {
+            "selector": "tbody tr:nth-child(1) td:nth-child(2)",
+            "property": "padding-left",
+            "value": "8px"
+          },
+          {
+            "selector": "tbody tr:nth-child(1) td:nth-child(3)",
+            "property": "padding-top",
+            "value": "8px"
+          },
+          {
+            "selector": "tbody tr:nth-child(1) td:nth-child(3)",
+            "property": "padding-right",
+            "value": "8px"
+          },
+          {
+            "selector": "tbody tr:nth-child(1) td:nth-child(3)",
+            "property": "padding-bottom",
+            "value": "8px"
+          },
+          {
+            "selector": "tbody tr:nth-child(1) td:nth-child(3)",
+            "property": "padding-left",
+            "value": "8px"
+          },
+          {
+            "selector": "tbody tr:nth-child(2) td:nth-child(1)",
+            "property": "padding-top",
+            "value": "8px"
+          },
+          {
+            "selector": "tbody tr:nth-child(2) td:nth-child(1)",
+            "property": "padding-right",
+            "value": "8px"
+          },
+          {
+            "selector": "tbody tr:nth-child(2) td:nth-child(1)",
+            "property": "padding-bottom",
+            "value": "8px"
+          },
+          {
+            "selector": "tbody tr:nth-child(2) td:nth-child(1)",
+            "property": "padding-left",
+            "value": "8px"
+          },
+          {
+            "selector": "tbody tr:nth-child(2) td:nth-child(2)",
+            "property": "padding-top",
+            "value": "8px"
+          },
+          {
+            "selector": "tbody tr:nth-child(2) td:nth-child(2)",
+            "property": "padding-right",
+            "value": "8px"
+          },
+          {
+            "selector": "tbody tr:nth-child(2) td:nth-child(2)",
+            "property": "padding-bottom",
+            "value": "8px"
+          },
+          {
+            "selector": "tbody tr:nth-child(2) td:nth-child(2)",
+            "property": "padding-left",
+            "value": "8px"
+          },
+          {
+            "selector": "tbody tr:nth-child(2) td:nth-child(3)",
+            "property": "padding-top",
+            "value": "8px"
+          },
+          {
+            "selector": "tbody tr:nth-child(2) td:nth-child(3)",
+            "property": "padding-right",
+            "value": "8px"
+          },
+          {
+            "selector": "tbody tr:nth-child(2) td:nth-child(3)",
+            "property": "padding-bottom",
+            "value": "8px"
+          },
+          {
+            "selector": "tbody tr:nth-child(2) td:nth-child(3)",
+            "property": "padding-left",
+            "value": "8px"
+          },
+          {
+            "selector": "tbody tr:nth-child(3) td:nth-child(1)",
+            "property": "padding-top",
+            "value": "8px"
+          },
+          {
+            "selector": "tbody tr:nth-child(3) td:nth-child(1)",
+            "property": "padding-right",
+            "value": "8px"
+          },
+          {
+            "selector": "tbody tr:nth-child(3) td:nth-child(1)",
+            "property": "padding-bottom",
+            "value": "8px"
+          },
+          {
+            "selector": "tbody tr:nth-child(3) td:nth-child(1)",
+            "property": "padding-left",
+            "value": "8px"
+          },
+          {
+            "selector": "tbody tr:nth-child(3) td:nth-child(2)",
+            "property": "padding-top",
+            "value": "8px"
+          },
+          {
+            "selector": "tbody tr:nth-child(3) td:nth-child(2)",
+            "property": "padding-right",
+            "value": "8px"
+          },
+          {
+            "selector": "tbody tr:nth-child(3) td:nth-child(2)",
+            "property": "padding-bottom",
+            "value": "8px"
+          },
+          {
+            "selector": "tbody tr:nth-child(3) td:nth-child(2)",
+            "property": "padding-left",
+            "value": "8px"
+          },
+          {
+            "selector": "tbody tr:nth-child(3) td:nth-child(3)",
+            "property": "padding-top",
+            "value": "8px"
+          },
+          {
+            "selector": "tbody tr:nth-child(3) td:nth-child(3)",
+            "property": "padding-right",
+            "value": "8px"
+          },
+          {
+            "selector": "tbody tr:nth-child(3) td:nth-child(3)",
+            "property": "padding-bottom",
+            "value": "8px"
+          },
+          {
+            "selector": "tbody tr:nth-child(3) td:nth-child(3)",
+            "property": "padding-left",
+            "value": "8px"
+          }
+        ]
+      },
+      "weight": 10,
+      "is_required": true,
+      "metric_id": "Q01"
+    },
+    {
+      "key": "variable_response",
+      "evaluator_id": "css-variable-check",
+      "params": {
+        "path": "dist/index.html",
+        "timeoutMs": 1000,
+        "viewports": [
+          {
+            "width": 1440,
+            "height": 900
+          },
+          {
+            "width": 390,
+            "height": 844
+          }
+        ],
+        "variableProbes": [
+          {
+            "variable": "--bg",
+            "value": "#e0f2fe",
+            "expectedStyles": [
+              {
+                "selector": "body",
+                "property": "background-color",
+                "value": "rgb(224, 242, 254)"
+              }
+            ]
+          },
+          {
+            "variable": "--panel",
+            "value": "#fef3c7",
+            "expectedStyles": [
+              {
+                "selector": "main",
+                "property": "background-color",
+                "value": "rgb(254, 243, 199)"
+              }
+            ]
+          },
+          {
+            "variable": "--accent",
+            "value": "#7c3aed",
+            "expectedStyles": [
+              {
+                "selector": "h1",
+                "property": "color",
+                "value": "rgb(124, 58, 237)"
+              },
+              {
+                "selector": "main",
+                "property": "border-top-color",
+                "value": "rgb(124, 58, 237)"
+              }
+            ]
+          }
+        ]
+      },
+      "weight": 10,
+      "is_required": true,
+      "metric_id": "Q01"
+    },
+    {
+      "key": "table_semantics",
+      "evaluator_id": "browser-assert",
+      "params": {
+        "path": "dist/index.html",
+        "timeoutMs": 1000,
+        "viewports": [
+          {
+            "width": 1440,
+            "height": 900
+          },
+          {
+            "width": 390,
+            "height": 844
+          }
+        ],
+        "steps": [
+          {
+            "action": "count",
+            "selector": "table:visible",
+            "count": 1
+          },
+          {
+            "action": "count",
+            "selector": "table thead th:visible",
+            "count": 3
+          },
+          {
+            "action": "count",
+            "selector": "table tbody tr:visible",
+            "count": 3
+          },
+          {
+            "action": "count",
+            "selector": "table tbody tr:visible:has(td:nth-child(1):visible:text-is(\"组件\")):has(td:nth-child(2):visible:text-is(\"林\")):has(td:nth-child(3):visible:text-is(\"完成\"))",
+            "count": 1
+          },
+          {
+            "action": "count",
+            "selector": "table tbody tr:visible:has(td:nth-child(1):visible:text-is(\"文档\")):has(td:nth-child(2):visible:text-is(\"周\")):has(td:nth-child(3):visible:text-is(\"进行中\"))",
+            "count": 1
+          },
+          {
+            "action": "count",
+            "selector": "table tbody tr:visible:has(td:nth-child(1):visible:text-is(\"测试\")):has(td:nth-child(2):visible:text-is(\"陈\")):has(td:nth-child(3):visible:text-is(\"待开始\"))",
+            "count": 1
+          },
+          {
+            "action": "count",
+            "selector": "thead th:nth-child(1):visible:text-is(\"项目\")",
+            "count": 1
+          },
+          {
+            "action": "count",
+            "selector": "thead th:nth-child(2):visible:text-is(\"负责人\")",
+            "count": 1
+          },
+          {
+            "action": "count",
+            "selector": "thead th:nth-child(3):visible:text-is(\"状态\")",
+            "count": 1
+          }
+        ]
+      },
+      "weight": 10,
+      "is_required": true,
+      "metric_id": "Q02"
+    },
+    {
+      "key": "responsive",
+      "evaluator_id": "responsive-check",
+      "params": {
+        "path": "dist/index.html",
+        "timeoutMs": 1000,
+        "viewports": [
+          {
+            "width": 1440,
+            "height": 900
+          },
+          {
+            "width": 390,
+            "height": 844
+          }
+        ]
+      },
+      "weight": 5,
+      "is_required": true,
+      "metric_id": "Q02"
+    },
+    {
+      "key": "manifest_complete",
+      "evaluator_id": "artifact-manifest",
+      "params": {},
+      "weight": 5,
+      "is_required": true,
+      "metric_id": "Q04"
+    },
+    {
+      "key": "visual_quality",
+      "evaluator_id": "vlm-judge",
+      "params": {
+        "rubric": "rubrics/design-quality.md"
+      },
+      "weight": 10,
+      "metric_id": "Q03"
+    },
+    {
+      "key": "duration",
+      "evaluator_id": "trace-metric",
+      "params": {
+        "source": "duration_seconds"
+      },
+      "weight": 5,
+      "metric_id": "E01"
+    }
+  ],
+  "scoring": {
+    "profile": "design-v1",
+    "pass_score": 70,
+    "evidence_coverage_required": true
+  }
+}

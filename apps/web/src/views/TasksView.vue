@@ -6,8 +6,14 @@ import { api, errorMessage } from '../api'
 import { normalizeTaskDetail } from '../utils/normalize'
 import EmptyState from '../components/EmptyState.vue'
 import { fmtBytes, fmtRaw } from '../utils/format'
-import type { TaskDetail, TaskImportResult, TaskListItem, TaskSet, TaskVersion } from '../types'
+import type { Meta, TaskDetail, TaskImportResult, TaskListItem, TaskSet, TaskVersion } from '../types'
 
+const search = ref('')
+const statusFilter = ref('')
+const visibleTasks = computed(()=>tasks.value.filter(t=>(!statusFilter.value || t.status===statusFilter.value) && (t.name+' '+t.id).toLowerCase().includes(search.value.toLowerCase())))
+const meta=ref<Meta|null>(null)
+const ruleError=ref('')
+function updateRuleParams(index:number,value:string){try{const parsed=JSON.parse(value);if(!parsed || typeof parsed!=='object' || Array.isArray(parsed))throw new Error('参数需为对象');definition.value!.evaluators[index]!.params=parsed;ruleError.value=''}catch{ruleError.value='评价参数不是有效 JSON 对象'}}
 const loading = ref(true)
 const error = ref('')
 const tasks = ref<TaskListItem[]>([])
@@ -34,6 +40,50 @@ const editVersion = ref(0)
 const editLoading = ref(false)
 const editSaving = ref(false)
 const editText = ref('')
+const editorMode=ref('form')
+interface Definition {
+  id:string;name:string;module:string;difficulty:string;critical:boolean;
+  input:{prompt:string;attachments:string[]};
+  execution:{timeout_seconds:number};budget:{tokens:number;target_duration_seconds?:number};
+  expected:{required_outputs:string[]};
+  evaluators:Array<{key:string;evaluator_id:string;metric_id?:string;is_required:boolean;params:Record<string,unknown>}>;
+  [key:string]:unknown
+}
+const definition=ref<Definition|null>(null)
+const assets=ref<Array<{path:string;base64:string}>>([])
+
+async function openNewTask() {
+  ruleError.value=''
+  editId.value='CUSTOM-'+Date.now();editVersion.value=0;assets.value=[];editorMode.value='form'
+  definition.value={id:editId.value,name:'新任务',module:'design',difficulty:'L1',critical:false,input:{prompt:'实现一个可直接打开的 index.html 页面。',attachments:[]},execution:{timeout_seconds:300},budget:{tokens:100000,target_duration_seconds:300},expected:{required_outputs:['index.html']},evaluators:[{key:'entry',evaluator_id:'file-check',metric_id:'Q05',is_required:true,params:{path:'index.html',check:'exists'}}],scoring:{profile:'default-v1',pass_score:70,evidence_coverage_required:true}}
+  try {editText.value=(await api.taskDefinition({definition:definition.value})).yaml;editOpen.value=true}
+  catch(e){ElMessage.error(errorMessage(e))}
+}
+async function changeEditor(mode:unknown) {
+  try {
+    if(mode==='form') {
+      definition.value=(await api.taskDefinition({yaml:editText.value})).definition as unknown as Definition
+    } else if(definition.value) {
+      editText.value=(await api.taskDefinition({definition:definition.value})).yaml
+    }
+    return true
+  } catch(e) {editorMode.value=mode==='form'?'yaml':'form';ElMessage.error(errorMessage(e));return false}
+}
+async function uploadAssets(event:Event) {
+  const input=event.target as HTMLInputElement
+  try {
+    if(editorMode.value==='yaml' && !await changeEditor('form')) return
+    for(const file of Array.from(input.files ?? [])) {
+      if(file.size>10*1024*1024) throw new Error('单个附件不能超过10MB')
+      const base64=await new Promise<string>((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1] ?? '');reader.onerror=reject;reader.readAsDataURL(file)})
+      assets.value=assets.value.filter(asset=>asset.path!==file.name)
+      assets.value.push({path:file.name,base64})
+      if(definition.value && !definition.value.input.attachments.includes(file.name)) definition.value.input.attachments.push(file.name)
+    }
+    if(editorMode.value==='yaml') await changeEditor('yaml')
+  } catch(e) {ElMessage.error(errorMessage(e))}
+  input.value=''
+}
 
 const taskSetName = (id?: string) => taskSets.value.find((s) => s.id === id)?.name ?? id ?? '—'
 
@@ -41,7 +91,8 @@ async function load() {
   loading.value = true
   error.value = ''
   try {
-    const [t, s] = await Promise.all([api.tasks(), api.tasksets()])
+    const [t, s, m] = await Promise.all([api.tasks(), api.tasksets(),api.meta()])
+    meta.value=m
     tasks.value = t.items
     taskSets.value = s.items
   } catch (e) {
@@ -72,10 +123,13 @@ async function openEdit(row: TaskListItem) {
   editId.value = row.id
   editVersion.value = row.version ?? 0
   editText.value = ''
+  ruleError.value=''
+  definition.value=null;assets.value=[];editorMode.value='form'
   editLoading.value = true
   try {
     const d = await api.taskYaml(row.id)
     editText.value = d.yaml
+    await changeEditor('form')
   } catch (e) {
     ElMessage.error(errorMessage(e))
     editOpen.value = false
@@ -91,7 +145,21 @@ async function submitEdit() {
   }
   editSaving.value = true
   try {
-    const res = await api.updateTask(editId.value, editText.value)
+    if(ruleError.value) throw new Error(ruleError.value)
+    if(editorMode.value==='form' && definition.value) {
+      editText.value=(await api.taskDefinition({definition:definition.value})).yaml
+    } else if(editorMode.value==='yaml') {
+      definition.value=(await api.taskDefinition({yaml:editText.value})).definition as unknown as Definition
+    }
+    const checked = await api.validateTask(editText.value)
+    if (!checked.ok) throw new Error(checked.errors?.join("；") || "任务校验失败")
+    const selectedAssets=assets.value.filter(a=>definition.value?.input.attachments.includes(a.path))
+    if(editVersion.value===0) {
+      await api.createLibraryTask(editText.value,definition.value!.id,selectedAssets)
+      ElMessage.success('任务已创建为草稿，可前往验证与发布')
+      editOpen.value=false;await load();return
+    }
+    const res = await api.updateTask(editId.value, editText.value,selectedAssets)
     ElMessage.success(`已保存为新版本 v${res.version}（原 v${editVersion.value} 保留不变）`)
     editOpen.value = false
     await load()
@@ -147,44 +215,52 @@ async function submitImport() {
     <div class="card">
       <div class="card-title">
         <span>任务列表（{{ tasks.length }}）</span>
-        <el-button type="primary" @click="importOpen = true">
+        <el-button type="primary" @click="openNewTask">新建任务</el-button>
+        <el-button @click="importOpen = true">
           <el-icon class="mr-4"><Plus /></el-icon>
           导入任务
         </el-button>
       </div>
 
+      <div style="display:flex;gap:12px;margin-bottom:16px">
+        <el-input v-model="search" placeholder="搜索任务名称或 ID" clearable />
+        <el-select v-model="statusFilter" placeholder="全部状态" clearable style="width:180px">
+          <el-option v-for="state in ['draft','checked','published','archived']" :key="state" :value="state" :label="({draft:'草稿',checked:'已校验',published:'已发布',archived:'已归档'} as Record<string,string>)[state]" />
+        </el-select>
+      </div>
       <el-table
         v-if="tasks.length"
-        :data="tasks"
+        :data="visibleTasks"
         row-class-name="row-clickable"
         @row-click="openDetail"
       >
         <el-table-column prop="id" label="ID" min-width="220">
-          <template #default="{ row }: { row: TaskListItem }"><span class="id-cell">{{ row.id }}</span></template>
+          <template #default="{ row }"><span class="id-cell">{{ row.id }}</span></template>
         </el-table-column>
         <el-table-column prop="name" label="名称" min-width="160" show-overflow-tooltip />
         <el-table-column label="模块" width="100">
-          <template #default="{ row }: { row: TaskListItem }">
+          <template #default="{ row }">
             <el-tag size="small" effect="plain">{{ row.module || '—' }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column prop="difficulty" label="难度" width="90" />
         <el-table-column label="关键" width="80">
-          <template #default="{ row }: { row: TaskListItem }">
+          <template #default="{ row }">
             <el-tag v-if="row.critical" size="small" type="danger">关键</el-tag>
             <span v-else class="text-muted">普通</span>
           </template>
         </el-table-column>
+        <el-table-column label="状态" width="100"><template #default="{row}">{{ ({draft:'草稿',checked:'已校验',published:'已发布',archived:'已归档'} as Record<string,string>)[row.status] ?? row.status }}</template></el-table-column>
         <el-table-column prop="version" label="版本" width="70" />
         <el-table-column label="评测项数" width="90">
-          <template #default="{ row }: { row: TaskListItem }">{{ row.evaluators?.length ?? '—' }}</template>
+          <template #default="{ row }">{{ row.evaluators?.length ?? '—' }}</template>
         </el-table-column>
         <el-table-column label="任务集" min-width="120">
-          <template #default="{ row }: { row: TaskListItem }">{{ taskSetName(row.taskSetId ?? row.task_set_id) }}</template>
+          <template #default="{ row }">{{ taskSetName(row.taskSetId ?? row.task_set_id) }}</template>
         </el-table-column>
         <el-table-column label="操作" width="100" fixed="right">
-          <template #default="{ row }: { row: TaskListItem }">
-            <el-button size="small" link type="primary" @click.stop="openEdit(row)">编辑</el-button>
+          <template #default="{ row }">
+            <el-button size="small" link type="primary" @click.stop="openEdit(row as TaskListItem)">编辑</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -214,13 +290,13 @@ async function submitImport() {
             <el-table-column prop="evaluator_id" label="Evaluator" width="120" />
             <el-table-column prop="weight" label="权重" width="60" />
             <el-table-column label="必选" width="60">
-              <template #default="{ row }: { row: NonNullable<TaskVersion['evaluators']>[number] }">
+              <template #default="{ row }">
                 <el-tag v-if="row.is_required" size="small" type="danger">是</el-tag>
                 <span v-else class="text-muted">否</span>
               </template>
             </el-table-column>
             <el-table-column label="Params" min-width="120">
-              <template #default="{ row }: { row: NonNullable<TaskVersion['evaluators']>[number] }">
+              <template #default="{ row }">
                 <span class="id-cell">{{ row.params != null ? fmtRaw(row.params) : '—' }}</span>
               </template>
             </el-table-column>
@@ -231,10 +307,10 @@ async function submitImport() {
           <el-table v-if="currentVersion.attachments?.length" :data="currentVersion.attachments" size="small" class="mb-16">
             <el-table-column prop="path" label="路径" min-width="200" />
             <el-table-column label="SHA256" width="120">
-              <template #default="{ row }: { row: { sha256: string } }"><span class="id-cell">{{ row.sha256.slice(0, 8) }}</span></template>
+              <template #default="{ row }"><span class="id-cell">{{ row.sha256.slice(0, 8) }}</span></template>
             </el-table-column>
             <el-table-column label="大小" width="80">
-              <template #default="{ row }: { row: { size: number } }">{{ fmtBytes(row.size) }}</template>
+              <template #default="{ row }">{{ fmtBytes(row.size) }}</template>
             </el-table-column>
           </el-table>
           <EmptyState v-else text="无附件" compact class="mb-16" />
@@ -281,7 +357,30 @@ async function submitImport() {
         :closable="false"
         class="mb-12"
       />
-      <el-input
+      <el-radio-group v-model="editorMode" @change="changeEditor"><el-radio-button value="form">表单编辑</el-radio-button><el-radio-button value="yaml">YAML 编辑</el-radio-button></el-radio-group>
+      <el-form v-if="editorMode==='form' && definition" label-width="110px" style="margin-top:16px">
+        <el-form-item label="任务ID"><el-input v-model="definition.id" :disabled="editVersion>0" /></el-form-item>
+        <el-form-item label="任务名称"><el-input v-model="definition.name" /></el-form-item>
+        <el-form-item label="模块"><el-select v-model="definition.module"><el-option v-for="m in ['design','studio','insight','make','harness','external']" :key="m" :value="m" :label="m" /></el-select></el-form-item>
+        <el-form-item label="难度"><el-select v-model="definition.difficulty"><el-option v-for="d in ['L1','L2','L3','L4']" :key="d" :value="d" :label="d" /></el-select></el-form-item>
+        <el-form-item label="提示词"><el-input v-model="definition.input.prompt" type="textarea" :rows="5" /></el-form-item>
+        <el-form-item label="超时（秒）"><el-input-number v-model="definition.execution.timeout_seconds" :min="1" /></el-form-item>
+        <el-form-item label="单次Token"><el-input-number v-model="definition.budget.tokens" :min="1" /></el-form-item>
+        <el-form-item label="附件路径"><el-select v-model="definition.input.attachments" multiple filterable allow-create default-first-option style="width:100%"><el-option v-for="path in definition.input.attachments" :key="path" :value="path" :label="path" /></el-select></el-form-item>
+        <el-form-item label="交付文件"><el-select v-model="definition.expected.required_outputs" multiple filterable allow-create default-first-option style="width:100%"><el-option v-for="path in definition.expected.required_outputs" :key="path" :value="path" :label="path" /></el-select></el-form-item>
+        <el-form-item label="验收规则">
+          <div style="width:100%"><div v-for="(rule,index) in definition.evaluators" :key="index" style="border:1px solid #dce3eb;padding:12px;margin-bottom:12px">
+            <el-input v-model="rule.key" placeholder="规则唯一标识" />
+            <el-select v-model="rule.evaluator_id" placeholder="评价器"><el-option v-for="e in meta?.evaluators ?? []" :key="e.id" :value="e.id" :label="e.id" /></el-select>
+            <el-select v-model="rule.metric_id" placeholder="评分指标"><el-option v-for="m in meta?.metrics ?? []" :key="m.id" :value="m.id" :label="m.id+' '+m.name" /></el-select>
+            <el-checkbox v-model="rule.is_required">关键验收项</el-checkbox>
+            <el-input :model-value="JSON.stringify(rule.params,null,2)" type="textarea" :rows="3" @change="(value:string)=>updateRuleParams(index,value)" />
+            <el-button link type="danger" @click="definition.evaluators.splice(index,1)">删除规则</el-button>
+          </div><el-button @click="definition.evaluators.push({key:'rule-'+(definition.evaluators.length+1),evaluator_id:'file-check',metric_id:'Q05',is_required:false,params:{path:'index.html',check:'exists'}})">添加验收规则</el-button><el-alert v-if="ruleError" :title="ruleError" type="error" /></div>
+        </el-form-item>
+      </el-form>
+      <p><input type="file" multiple @change="uploadAssets" /> 上传附件按文件名加入路径；保存后随新版本归档。</p>
+      <el-input v-if="editorMode==='yaml'"
         v-model="editText"
         v-loading="editLoading"
         type="textarea"
@@ -290,7 +389,7 @@ async function submitImport() {
       />
       <template #footer>
         <el-button @click="editOpen = false">取消</el-button>
-        <el-button type="primary" :loading="editSaving" @click="submitEdit">保存为新版本</el-button>
+        <el-button type="primary" :loading="editSaving" @click="submitEdit">{{ editVersion===0 ? '创建草稿' : '保存为新版本' }}</el-button>
       </template>
     </el-dialog>
 

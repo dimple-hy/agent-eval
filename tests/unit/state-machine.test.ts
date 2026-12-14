@@ -33,7 +33,7 @@ describe("配置生效校验(compareConfig)", () => {
     expect(compareConfig({ tags: ["a", "b"] }, { tags: ["a", "c"] })).toBe("config-mismatch")
   })
 
-  test("空 expected 视为 ok(当 actual 存在)", () => {
-    expect(compareConfig({}, { any: 1 })).toBe("ok")
+  test("空 expected 缺少可核验的冻结配置，保持待核实", () => {
+    expect(compareConfig({}, { any: 1 })).toBe("config-unverified")
   })
 })

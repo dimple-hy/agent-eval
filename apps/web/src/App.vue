@@ -25,7 +25,7 @@ const activeMenu = computed(() => {
         </el-menu-item>
         <el-menu-item index="/tasks">
           <el-icon><Document /></el-icon>
-          <span>任务管理</span>
+          <span>任务库</span>
         </el-menu-item>
         <el-menu-item index="/agents">
           <el-icon><User /></el-icon>
@@ -47,6 +47,9 @@ const activeMenu = computed(() => {
           <el-icon><Histogram /></el-icon>
           <span>对比分析</span>
         </el-menu-item>
+        <el-menu-item index="/regressions"><el-icon><Tickets /></el-icon><span>回归管理</span></el-menu-item>
+        <el-menu-item index="/insights"><el-icon><Histogram /></el-icon><span>趋势与报告</span></el-menu-item>
+        <el-menu-item index="/operations"><el-icon><DataAnalysis /></el-icon><span>运行状态</span></el-menu-item>
       </el-menu>
     </el-aside>
 

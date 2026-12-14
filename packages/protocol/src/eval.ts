@@ -56,15 +56,19 @@ export interface EvaluationSummary extends Evaluation {
 /* ---- Evaluator 插件契约 ---- */
 
 export interface EvaluatorInput {
+  browserExecutablePath?: string
   trial: Trial
   task: TaskVersion
   /** 当前验收规则(含 params 与绑定的 metricId) */
   criterion?: AcceptanceCriterion
   artifacts: Artifact[]
   trace: TraceEvent[]
+  /** Sum of observed Token usage over all started attempts; absent if any usage is unknown. */
+  observedTokens?: number
   sessionExport?: unknown
   /** 按产物相对路径读取内容(由 worker 注入,评价器不感知存储实现) */
   readArtifact?: (path: string) => Promise<Uint8Array | null>
+  saveEvidence?: (name: string, bytes: Uint8Array, mime: string) => Promise<string>
 }
 
 export interface EvaluationResult {
@@ -82,4 +86,26 @@ export interface Evaluator {
   id: string
   version: string
   evaluate(input: EvaluatorInput): Promise<EvaluationResult>
+}
+
+export interface TaskFixtureFile {
+  sample: string
+  path: string
+  sha256: string
+  size: number
+  ref: string
+}
+
+export interface TaskFixtureBundle {
+  runtimeSource?: {source:'persisted-runtime-trial';trialId:string;taskId:string;version:number;sourceAdapter:string;stateSha256:string;mutationCase:string;negativeSource:'controlled-config-mutation-not-real-agent-failure'|'controlled-checkpoint-mutation-not-real-agent-failure';sourceRef:string}
+
+  archiveRef?: string
+  verified: boolean
+  uncoveredRules: string[]
+  definitionHash: string
+  taskSnapshotRef: string
+  evaluatorVersions: Record<string, string>
+  samples: TaskFixtureFile[]
+  results: Array<{sample:string;key:string;status:EvaluationResult["status"];evaluatorId:string;evaluatorVersion:string;evidence:EvaluationResult["evidence"]}>
+  at: number
 }

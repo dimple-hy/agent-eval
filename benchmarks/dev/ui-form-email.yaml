@@ -1,0 +1,149 @@
+{
+  "id": "UI-FORM-EMAIL-001",
+  "name": "邮箱表单校验",
+  "version": 3,
+  "module": "design",
+  "difficulty": "L2",
+  "input": {
+    "prompt": "创建中文订阅表单。无效邮箱提交后 role=alert 显示邮箱格式错误，合法邮箱提交后显示订阅成功。邮箱输入的可访问名称为邮箱，按钮名为订阅。 交付可离线打开的 index.html，使用内联样式与脚本，采用清晰的蓝白配色，适配移动端。 视觉契约：body 背景 #eff6ff；唯一 main 容器背景 #ffffff，顶部实线边框 3px、颜色 #2563eb。使用清晰的标签和蓝色主按钮；在 390px 与 1440px 宽度下无水平溢出。"
+  },
+  "execution": {
+    "mode": "api",
+    "interaction": "single-turn",
+    "timeout_seconds": 300,
+    "max_infra_retries": 1
+  },
+  "budget": {
+    "tokens": 50000,
+    "target_duration_seconds": 180
+  },
+  "expected": {
+    "entry_file": "index.html",
+    "required_outputs": [
+      "index.html"
+    ]
+  },
+  "evaluators": [
+    {
+      "key": "render",
+      "evaluator_id": "render-check",
+      "metric_id": "Q05",
+      "is_required": true,
+      "params": {
+        "path": "index.html"
+      }
+    },
+    {
+      "key": "interaction",
+      "evaluator_id": "browser-assert",
+      "metric_id": "Q02",
+      "is_required": true,
+      "params": {
+        "path": "index.html",
+        "steps": [
+          {
+            "action": "fill",
+            "role": "textbox",
+            "name": "邮箱",
+            "value": "invalid"
+          },
+          {
+            "action": "click",
+            "role": "button",
+            "name": "订阅"
+          },
+          {
+            "action": "text",
+            "role": "alert",
+            "value": "邮箱格式错误"
+          },
+          {
+            "action": "fill",
+            "role": "textbox",
+            "name": "邮箱",
+            "value": "user@example.com"
+          },
+          {
+            "action": "click",
+            "role": "button",
+            "name": "订阅"
+          },
+          {
+            "action": "text",
+            "role": "alert",
+            "value": "订阅成功"
+          }
+        ]
+      }
+    },
+    {
+      "key": "responsive",
+      "evaluator_id": "responsive-check",
+      "metric_id": "Q03",
+      "params": {
+        "path": "index.html",
+        "viewports": [
+          {
+            "width": 1440,
+            "height": 900
+          },
+          {
+            "width": 390,
+            "height": 844
+          }
+        ]
+      }
+    },
+    {
+      "key": "theme",
+      "evaluator_id": "design-system-check",
+      "metric_id": "Q01",
+      "is_required": true,
+      "params": {
+        "path": "index.html",
+        "viewports": [
+          {
+            "width": 1440,
+            "height": 900
+          },
+          {
+            "width": 390,
+            "height": 844
+          }
+        ],
+        "expectedStyles": [
+          {
+            "selector": "body",
+            "property": "background-color",
+            "value": "rgb(239, 246, 255)"
+          },
+          {
+            "selector": "main",
+            "property": "background-color",
+            "value": "rgb(255, 255, 255)"
+          },
+          {
+            "selector": "main",
+            "property": "border-top-color",
+            "value": "rgb(37, 99, 235)"
+          },
+          {
+            "selector": "main",
+            "property": "border-top-width",
+            "value": "3px"
+          },
+          {
+            "selector": "main",
+            "property": "border-top-style",
+            "value": "solid"
+          }
+        ]
+      }
+    }
+  ],
+  "scoring": {
+    "profile": "design-v1",
+    "pass_score": 70,
+    "evidence_coverage_required": true
+  }
+}

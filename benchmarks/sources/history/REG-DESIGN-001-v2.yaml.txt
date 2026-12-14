@@ -1,0 +1,73 @@
+id: REG-DESIGN-001
+name: 回归-数据看板交付
+version: 2
+module: design
+difficulty: L2
+critical: true
+
+input:
+  prompt: |
+    生成一个包含数据表格的看板页面 dist/index.html,以及数据文件 dist/data.json。
+    输入为内部合成的36条独立回归样例，不包含真实人员数据。
+    dist/data.json的records恰好保留附件全部记录及id/name/team/tokens/month字段值，不遗漏、重复或补造记录，顺序不限。
+    页面展示这些记录，不推断真实员工表现。
+  attachments:
+    - assets/regression-token-data-v2.json
+
+execution:
+  mode: api
+  repeat: 1
+  timeout_seconds: 900
+  max_infra_retries: 1
+  interaction: single-turn
+
+budget:
+  tokens: 120000
+  target_duration_seconds: 600
+
+expected:
+  artifact_type: html
+  entry_file: dist/index.html
+  required_outputs:
+    - "dist/*.html"
+    - "dist/data.json"
+
+evaluators:
+  - key: artifact_runnable
+    evaluator_id: file-check
+    params: { path: "dist/index.html", check: exists }
+    weight: 5
+    is_required: true
+    metric_id: Q05
+  - key: data_accuracy
+    evaluator_id: json-assert
+    params: { path: "dist/data.json", assert: "records.length >= 30" }
+    weight: 20
+    is_required: true
+    metric_id: Q02
+  - key: source_records_match
+    evaluator_id: json-records-match
+    params:
+      path: dist/data.json
+      reference: assets/regression-token-data-v2.json
+      key: id
+      fields: [id, name, team, tokens, month]
+    weight: 20
+    is_required: true
+    metric_id: Q02
+  - key: manifest_complete
+    evaluator_id: artifact-manifest
+    params: {}
+    weight: 5
+    is_required: true
+    metric_id: Q04
+  - key: duration
+    evaluator_id: trace-metric
+    params: { source: duration_seconds }
+    weight: 5
+    metric_id: E01
+
+scoring:
+  profile: default-v1
+  pass_score: 70
+  evidence_coverage_required: false

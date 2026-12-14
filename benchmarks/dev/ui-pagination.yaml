@@ -1,0 +1,162 @@
+{
+  "id": "UI-PAGINATION-001",
+  "name": "分页切换",
+  "version": 3,
+  "module": "design",
+  "difficulty": "L2",
+  "input": {
+    "prompt": "创建每页显示2条的项目列表，固定项目1到项目5共五条。条目为 data-testid=item，每页显示 data-testid=page 当前页码，提供下一页和上一页按钮。 交付可离线打开的 index.html，使用内联样式与脚本，采用清晰的蓝白配色，适配移动端。 视觉契约：body 背景 #eff6ff；唯一 main 容器背景 #ffffff，顶部实线边框 3px、颜色 #2563eb。使用清晰的标签和蓝色主按钮；在 390px 与 1440px 宽度下无水平溢出。"
+  },
+  "execution": {
+    "mode": "api",
+    "interaction": "single-turn",
+    "timeout_seconds": 300,
+    "max_infra_retries": 1
+  },
+  "budget": {
+    "tokens": 50000,
+    "target_duration_seconds": 180
+  },
+  "expected": {
+    "entry_file": "index.html",
+    "required_outputs": [
+      "index.html"
+    ]
+  },
+  "evaluators": [
+    {
+      "key": "render",
+      "evaluator_id": "render-check",
+      "metric_id": "Q05",
+      "is_required": true,
+      "params": {
+        "path": "index.html"
+      }
+    },
+    {
+      "key": "interaction",
+      "evaluator_id": "browser-assert",
+      "metric_id": "Q02",
+      "is_required": true,
+      "params": {
+        "path": "index.html",
+        "steps": [
+          {
+            "action": "count",
+            "selector": "[data-testid=\"item\"]",
+            "count": 2
+          },
+          {
+            "action": "click",
+            "role": "button",
+            "name": "下一页"
+          },
+          {
+            "action": "text",
+            "selector": "[data-testid=\"page\"]",
+            "value": "2"
+          },
+          {
+            "action": "text",
+            "selector": "[data-testid=\"item\"]:first-child",
+            "value": "项目3"
+          },
+          {
+            "action": "click",
+            "role": "button",
+            "name": "下一页"
+          },
+          {
+            "action": "count",
+            "selector": "[data-testid=\"item\"]",
+            "count": 1
+          },
+          {
+            "action": "text",
+            "selector": "[data-testid=\"item\"]",
+            "value": "项目5"
+          },
+          {
+            "action": "click",
+            "role": "button",
+            "name": "上一页"
+          },
+          {
+            "action": "count",
+            "selector": "[data-testid=\"item\"]",
+            "count": 2
+          }
+        ]
+      }
+    },
+    {
+      "key": "responsive",
+      "evaluator_id": "responsive-check",
+      "metric_id": "Q03",
+      "params": {
+        "path": "index.html",
+        "viewports": [
+          {
+            "width": 1440,
+            "height": 900
+          },
+          {
+            "width": 390,
+            "height": 844
+          }
+        ]
+      }
+    },
+    {
+      "key": "theme",
+      "evaluator_id": "design-system-check",
+      "metric_id": "Q01",
+      "is_required": true,
+      "params": {
+        "path": "index.html",
+        "viewports": [
+          {
+            "width": 1440,
+            "height": 900
+          },
+          {
+            "width": 390,
+            "height": 844
+          }
+        ],
+        "expectedStyles": [
+          {
+            "selector": "body",
+            "property": "background-color",
+            "value": "rgb(239, 246, 255)"
+          },
+          {
+            "selector": "main",
+            "property": "background-color",
+            "value": "rgb(255, 255, 255)"
+          },
+          {
+            "selector": "main",
+            "property": "border-top-color",
+            "value": "rgb(37, 99, 235)"
+          },
+          {
+            "selector": "main",
+            "property": "border-top-width",
+            "value": "3px"
+          },
+          {
+            "selector": "main",
+            "property": "border-top-style",
+            "value": "solid"
+          }
+        ]
+      }
+    }
+  ],
+  "scoring": {
+    "profile": "design-v1",
+    "pass_score": 70,
+    "evidence_coverage_required": true
+  }
+}

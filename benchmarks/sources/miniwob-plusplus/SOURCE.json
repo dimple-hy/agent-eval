@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "repository": "https://github.com/Farama-Foundation/MiniWoB-plusplus",
+  "revision": "63ef788082fc5f51bd8f134ff8135831f6621457",
+  "retrievedAt": "2026-12-11T07:36:43.659Z",
+  "retrieval": "GitHub connector fetch_file at exact revision; original UTF-8 bytes verified using Git blob SHA1 and local SHA256",
+  "license": "MIT",
+  "files": [
+    {
+      "path": "LICENSE",
+      "upstreamPath": "LICENSE",
+      "blob": "75494c6902bfbad33d925ac637b1d9e59ededa87",
+      "sha256": "fd6529fb8f648d4130fd969e3d7fc740c9992a0bd94a1998f52555a873311511",
+      "size": 1222
+    },
+    {
+      "path": "click-checkboxes.html.txt",
+      "upstreamPath": "miniwob/html/miniwob/click-checkboxes.html",
+      "blob": "84d3f10c2d285195ea69ec8e6055ba383a70dc9c",
+      "sha256": "b799bd1749dd603029e7479c56efceb38a425af47c04267fe46f6d7a64ac1895",
+      "size": 1973
+    }
+  ],
+  "scope": "Source archive only; upstream dependencies not executed or bundled; not Agent input",
+  "adaptation": {
+    "taskId": "MW-CHECKBOXES-001",
+    "taskVersion": 1,
+    "status": "planned",
+    "changes": [
+      "Interaction benchmark becomes creation of offline multi-select approval form",
+      "Random strings replaced with fixed Chinese notification channels",
+      "Require exact set and explicit error/success feedback instead of upstream partial reward",
+      "Not comparable to upstream MiniWoB scores"
+    ],
+    "family": "miniwob-checkboxes",
+    "assignedSet": "dev"
+  }
+}

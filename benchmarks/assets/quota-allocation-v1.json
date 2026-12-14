@@ -1,0 +1,108 @@
+{
+  "records": [
+    {
+      "id": "Q-D",
+      "totalSlots": 5,
+      "teams": [
+        {
+          "id": "B",
+          "weight": 1
+        },
+        {
+          "id": "A",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "Q-F",
+      "totalSlots": 100,
+      "teams": [
+        {
+          "id": "Small",
+          "weight": 1
+        },
+        {
+          "id": "Large",
+          "weight": 9007199254740000
+        }
+      ]
+    },
+    {
+      "id": "Q-A",
+      "totalSlots": 17,
+      "teams": [
+        {
+          "id": "Gamma",
+          "weight": 2
+        },
+        {
+          "id": "Alpha",
+          "weight": 5
+        },
+        {
+          "id": "Delta",
+          "weight": 0
+        },
+        {
+          "id": "Epsilon",
+          "weight": 2
+        },
+        {
+          "id": "Beta",
+          "weight": 3
+        }
+      ]
+    },
+    {
+      "id": "Q-C",
+      "totalSlots": 1,
+      "teams": [
+        {
+          "id": "B",
+          "weight": 1
+        },
+        {
+          "id": "C",
+          "weight": 1
+        },
+        {
+          "id": "A",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "Q-B",
+      "totalSlots": 0,
+      "teams": [
+        {
+          "id": "A",
+          "weight": 1
+        },
+        {
+          "id": "B",
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "id": "Q-E",
+      "totalSlots": 10,
+      "teams": [
+        {
+          "id": "C",
+          "weight": 2
+        },
+        {
+          "id": "B",
+          "weight": 3
+        },
+        {
+          "id": "A",
+          "weight": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,5 @@
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
-import { join, relative } from "node:path"
+import { existsSync, readdirSync, readFileSync, statSync,realpathSync } from "node:fs"
+import { join, relative,isAbsolute,sep } from "node:path"
 import { randomUUID } from "node:crypto"
 import type { Artifact, ArtifactKind, ExpectedOutputs, TaskVersion } from "@octoagent-eval/protocol"
 import type { ArtifactBlob } from "@octoagent-eval/protocol"
@@ -77,6 +77,8 @@ export interface ScanOptions {
   expected: ExpectedOutputs
   /** 适配器声明的产出路径(用于阶段标注) */
   createdPaths?: string[]
+  /** Internal archive namespace is never read from the Agent workspace. */
+  ignoredPrefixes?: string[]
 }
 
 /**
@@ -88,22 +90,28 @@ export interface ScanOptions {
  */
 export function scanWorkspace(workspaceDir: string, opts: ScanOptions): ArtifactBlob[] {
   if (!existsSync(workspaceDir)) return []
+  const root=realpathSync(workspaceDir)
   const blobs: ArtifactBlob[] = []
   const files = readdirSync(workspaceDir, { recursive: true }) as string[]
   const sorted = files.filter((f) => typeof f === "string").sort()
   for (const f of sorted) {
     const rel = f.split("\\").join("/")
+    if(opts.ignoredPrefixes?.some(prefix=>rel===prefix.replace(/\/$/,'')||rel.startsWith(prefix)))continue
     if (isSkipDir(rel)) continue
     const abs = join(workspaceDir, rel)
     let st
+    let target:string
     try {
-      st = statSync(abs)
+      target=realpathSync(abs)
+      const relation=relative(root,target)
+      if(isAbsolute(relation)||relation==='..'||relation.startsWith('..'+sep))continue
+      st = statSync(target)
     } catch {
       continue
     }
     if (!st.isFile()) continue
 
-    const bytes = new Uint8Array(readFileSync(abs))
+    const bytes = new Uint8Array(readFileSync(target))
     const hash = sha256(bytes)
     const manifestHash = opts.manifest[rel]
 

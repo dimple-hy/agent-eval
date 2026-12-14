@@ -1,0 +1,25 @@
+{
+  "taskId": "REG-DESIGN-001",
+  "version": 2,
+  "definition": "sources/history/REG-DESIGN-001-v2.yaml.txt",
+  "definitionSha256": "ad159a88b7481e4a2e1b12e2347d3f0c25205a1e5ab182821b15fd6d8b190b71",
+  "asset": "assets/regression-token-data-v2.json",
+  "sha256": "2479a22fd7e48e04ca8c8e08c305e9613498301cfef974948c64f4a01179fe40",
+  "classification": "project-authored-synthetic",
+  "generator": "scripts/generate-regression-data.ts",
+  "upstream": null,
+  "recordCount": 36,
+  "containsRealEmployeeData": false,
+  "family": "internal-regression-token-dashboard-v2",
+  "publicationStatus": "draft",
+  "businessReviewer": null,
+  "licenseReview": "Internal synthetic data; no external content copied or redistribution license asserted",
+  "limitations": [
+    "New input isolates exact records, not a claim of independent page template family",
+    "Version1 historical experiments retain the original development-input reuse"
+  ],
+  "originalDefinition": "regression/design-REG-DESIGN-001.yaml",
+  "status": "historical-definition-not-current-catalogue",
+  "reason": "Superseded by version3; original exact definition SHA retained",
+  "verificationEvidence": "data/goal-acceptance/CP-052/objective/summary.json"
+}

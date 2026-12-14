@@ -1,0 +1,12 @@
+{
+  "taskId": "INSIGHT-L3-001",
+  "version": 1,
+  "definition": "sources/history/INSIGHT-L3-001-v1.yaml.txt",
+  "definitionSha256": "bc06db1ae4624978ec83d834cec4506ed1934ea3e24985595a4b131242ff9ef4",
+  "asset": "assets/token-data.json",
+  "sha256": "43f4f38830d954ad35448f88f577b46ae436ad3240c6d1eff87e7e8ea1e62409",
+  "classification": "legacy-project-task-unreviewed",
+  "originalDefinition": "dev/insight-INSIGHT-L3-001.yaml",
+  "status": "historical-definition-not-current-catalogue",
+  "reason": "Version2 specifies exact team-month aggregation; no retroactive evaluation change"
+}

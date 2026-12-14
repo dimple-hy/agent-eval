@@ -98,6 +98,9 @@ async function runAction(action: 'start' | 'stop') {
 </script>
 
 <template>
+  <el-alert v-if="experiment?.budgetState" :title="`已采集 Token：${experiment.budgetState.usedTokens}；未知用量尝试：${experiment.budgetState.unknownAttempts}；整场剩余 Token：${experiment.budgetState.totalRemaining ?? '未限制'}；估算金额：${experiment.budgetState.estimatedCost ?? '未配置单价'}${experiment.budgetState.exhausted ? '；'+experiment.budgetState.exhausted : ''}`" type="info" :closable="false" class="mb-16" />
+  <p v-if="experiment"><a :href="'/api/experiments/'+experiment.id+'/report?format=html'">下载 HTML 报告</a> · <a :href="'/api/experiments/'+experiment.id+'/report?format=json'">下载 JSON 报告</a></p>
+  <el-alert v-if="experiment" :title="`${experiment.mode === 'formal' ? '正式实验' : '调试实验'} · 冻结任务版本：${Object.entries(experiment.taskVersions ?? {}).map(([id,v])=>id+' v'+v).join('、')}`" type="info" :closable="false" class="mb-16" />
   <div v-loading="loading">
     <el-alert v-if="error" :title="error" type="error" :closable="false" class="mb-12" />
 
@@ -150,32 +153,32 @@ async function runAction(action: 'start' | 'stop') {
         <h3 class="card-title">Trial 列表（{{ trials.length }}）</h3>
         <el-table v-if="trials.length" :data="trials" size="small" row-class-name="row-clickable" @row-click="(row: Trial) => router.push(`/trials/${row.id}`)">
           <el-table-column prop="id" label="ID" min-width="200">
-            <template #default="{ row }: { row: Trial }"><span class="id-cell">{{ row.id }}</span></template>
+            <template #default="{ row }"><span class="id-cell">{{ row.id }}</span></template>
           </el-table-column>
           <el-table-column label="状态" width="90">
-            <template #default="{ row }: { row: Trial }">
+            <template #default="{ row }">
               <el-tag :type="trialStatusMeta(row.status).type" size="small">{{ trialStatusMeta(row.status).label }}</el-tag>
             </template>
           </el-table-column>
           <el-table-column label="任务" min-width="140" show-overflow-tooltip>
-            <template #default="{ row }: { row: Trial }">{{ row.taskVersion?.name ?? row.taskVersionId }}</template>
+            <template #default="{ row }">{{ row.taskVersion?.name ?? row.taskVersionId }}</template>
           </el-table-column>
           <el-table-column label="变体" width="100">
-            <template #default="{ row }: { row: Trial }">{{ row.variantLabel ?? row.variantId }}</template>
+            <template #default="{ row }">{{ row.variantLabel ?? row.variantId }}</template>
           </el-table-column>
           <el-table-column label="耗时" width="90">
-            <template #default="{ row }: { row: Trial }">{{ fmtDuration(row.startedAt, row.finishedAt) }}</template>
+            <template #default="{ row }">{{ fmtDuration(row.startedAt, row.finishedAt) }}</template>
           </el-table-column>
           <el-table-column label="分数" width="70">
-            <template #default="{ row }: { row: Trial }">{{ row.score?.score != null ? row.score.score.toFixed(1) : '—' }}</template>
+            <template #default="{ row }">{{ row.score?.score != null ? row.score.score.toFixed(1) : '—' }}</template>
           </el-table-column>
           <el-table-column label="覆盖率" width="80">
-            <template #default="{ row }: { row: Trial }">{{ pctNumber(row.score?.coverageRate) }}%</template>
+            <template #default="{ row }">{{ pctNumber(row.score?.coverageRate) }}%</template>
           </el-table-column>
           <el-table-column label="配置校验" width="110">
-            <template #default="{ row }: { row: Trial }">
-              <el-tag v-if="configMeta(row)" :type="configMeta(row)?.type" size="small">
-                {{ configMeta(row)?.label }}
+            <template #default="{ row }">
+              <el-tag v-if="configMeta(row as Trial)" :type="configMeta(row as Trial)?.type" size="small">
+                {{ configMeta(row as Trial)?.label }}
               </el-tag>
               <span v-else class="text-muted">—</span>
             </template>

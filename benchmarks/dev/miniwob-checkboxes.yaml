@@ -1,0 +1,166 @@
+{
+  "id": "MW-CHECKBOXES-001",
+  "version": 1,
+  "name": "通知偏好精确集合校验（MiniWoB改造）",
+  "module": "make",
+  "difficulty": "L2",
+  "input": {
+    "prompt": "制作可离线打开的中文通知偏好表单 index.html，内联脚本和样式。三个初始未选的原生 checkbox，可访问名称分别为邮件通知、站内通知、营销消息，提供保存偏好按钮。仅同时选中邮件通知与站内通知、且不选营销消息时，点击保存后 role=alert 显示保存成功；任何少选、空选或多选均显示请选择且仅选择邮件通知和站内通知。每次提交都读取当前选择，纠正后可以成功；无页面跳转。页面有中文标题，表单控件与结果清晰可见，在390和1440宽度不水平溢出。"
+  },
+  "execution": {
+    "mode": "api",
+    "interaction": "single-turn",
+    "timeout_seconds": 300,
+    "max_infra_retries": 0
+  },
+  "budget": {
+    "tokens": 50000,
+    "target_duration_seconds": 180
+  },
+  "expected": {
+    "entry_file": "index.html",
+    "required_outputs": [
+      "index.html"
+    ]
+  },
+  "evaluators": [
+    {
+      "key": "render",
+      "evaluator_id": "render-check",
+      "metric_id": "Q05",
+      "is_required": true,
+      "params": {
+        "path": "index.html"
+      }
+    },
+    {
+      "key": "exact-selection",
+      "evaluator_id": "browser-assert",
+      "metric_id": "Q02",
+      "is_required": true,
+      "params": {
+        "path": "index.html",
+        "steps": [
+          {
+            "action": "count",
+            "selector": "input[type=checkbox]:checked",
+            "count": 0
+          },
+          {
+            "action": "click",
+            "role": "button",
+            "name": "保存偏好"
+          },
+          {
+            "action": "visible",
+            "role": "alert"
+          },
+          {
+            "action": "count",
+            "selector": "[role=alert]:visible:text-is(\"请选择且仅选择邮件通知和站内通知\")",
+            "count": 1
+          },
+          {
+            "action": "check",
+            "role": "checkbox",
+            "name": "邮件通知"
+          },
+          {
+            "action": "click",
+            "role": "button",
+            "name": "保存偏好"
+          },
+          {
+            "action": "count",
+            "selector": "[role=alert]:visible:text-is(\"请选择且仅选择邮件通知和站内通知\")",
+            "count": 1
+          },
+          {
+            "action": "check",
+            "role": "checkbox",
+            "name": "站内通知"
+          },
+          {
+            "action": "click",
+            "role": "button",
+            "name": "保存偏好"
+          },
+          {
+            "action": "count",
+            "selector": "[role=alert]:visible:text-is(\"保存成功\")",
+            "count": 1
+          },
+          {
+            "action": "check",
+            "role": "checkbox",
+            "name": "营销消息"
+          },
+          {
+            "action": "click",
+            "role": "button",
+            "name": "保存偏好"
+          },
+          {
+            "action": "count",
+            "selector": "[role=alert]:visible:text-is(\"请选择且仅选择邮件通知和站内通知\")",
+            "count": 1
+          },
+          {
+            "action": "click",
+            "role": "checkbox",
+            "name": "营销消息"
+          },
+          {
+            "action": "click",
+            "role": "button",
+            "name": "保存偏好"
+          },
+          {
+            "action": "count",
+            "selector": "[role=alert]:visible:text-is(\"保存成功\")",
+            "count": 1
+          },
+          {
+            "action": "click",
+            "role": "checkbox",
+            "name": "邮件通知"
+          },
+          {
+            "action": "click",
+            "role": "button",
+            "name": "保存偏好"
+          },
+          {
+            "action": "count",
+            "selector": "[role=alert]:visible:text-is(\"请选择且仅选择邮件通知和站内通知\")",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "key": "responsive",
+      "evaluator_id": "responsive-check",
+      "metric_id": "Q03",
+      "is_required": true,
+      "params": {
+        "path": "index.html",
+        "viewports": [
+          {
+            "width": 1440,
+            "height": 900
+          },
+          {
+            "width": 390,
+            "height": 844
+          }
+        ]
+      }
+    }
+  ],
+  "scoring": {
+    "profile": "default-v1",
+    "pass_score": 75,
+    "evidence_coverage_required": true
+  }
+}

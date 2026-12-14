@@ -1,0 +1,10 @@
+{
+  "taskId": "DESIGN-L2-002",
+  "version": 1,
+  "definition": "sources/history/DESIGN-L2-002-v1.yaml.txt",
+  "definitionSha256": "8c673426d8f05ebaf3b8f4e5a2f9ecca603108eaaab4460bfa49ce81574c8339",
+  "classification": "legacy-project-task-unreviewed",
+  "originalDefinition": "dev/design-DESIGN-L2-002.yaml",
+  "status": "historical-definition-not-current-catalogue",
+  "reason": "Version2 verifies visible content, actual billing transitions and a public visual contract"
+}
